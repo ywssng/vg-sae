@@ -1,0 +1,17 @@
+# VG-SAE final verdict — Reviewer C
+
+1 December 2026. All five frozen SHA-256 prefixes match.
+
+**The \(2d\) theorem holds.** Fix finite \(K\), a full-support finite-second-moment law, separate affine gates with strict threshold, affine analytic softplus amplitudes, and a unit-column linear decoder. Bounded code energy bounds even a free bias by \(\|b\|\le\|X\|_2+\sqrt K\|z_h\|_2+\|X-\widehat X_h\|_2\), with population norms. Take joint subsequences. Keep identically zero gates off and normalize other affine logits including their intercepts, permitting constant limits. A diverging amplitude with positive normalized limit on an on-cell would diverge uniformly on a positive-mass subball. Otherwise its open-cell code vanishes away from exceptional planes. Fatou and continuity give the exact cell identity even for a dense atomic law with mass on those planes. Differentiate that identity. The two generic opposite rays each need \(d\) rank-one terms with strictly opposite slope signs. Antipodal always-on pairs give exact bounded reconstruction, with extras off.
+
+**Consequences.** Product-gate hardening gives \(R_h\le(1+K)R\). Below \(2d\) every loss escape therefore has divergent energy and aligned NMSE against a matched teacher of finite positive energy. At \(K=d\) bias must diverge. At \(d<K<2d\) escape is possible at fixed bias. Conditioning on the all-zero teacher atom gives \(q_\emptyset\mathbb E[(B+\sigma G)_-^2]>0\) for \(K\le d\). The decreasing Gaussian Mills ratio makes false positives rarer than misses at the scalar unit-action Bayes threshold for every \(p<1/2\) and \(\sigma>0\).
+
+Puthawala’s Corollary 6 concerns ReLU injectivity. Shang’s Proposition 2.1 reconstructs the filter-span projection with CReLU. The new necessity concerns population limits under an energy cap and linear decoding. Square softplus is injective with a coordinatewise nonlinear inverse. [Puthawala et al.](https://jmlr.org/papers/volume23/21-0282/21-0282.pdf#page=7) · [Shang et al.](https://proceedings.mlr.press/v48/shang16.pdf#page=3)
+
+The PyTorch pair error outside \(|y|\le20\) is the signed opposite tail, bounded by \(\operatorname{sp}(-20)\). The assessment’s moving cutoff gates include both boundary atoms and recover the correct tails in the limit. Adding branch planes preserves necessity, with zero cell derivative for constant-at-20 limits. [PyTorch Softplus](https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.softplus.html)
+
+**Remaining checks.** C1 and P1–P4 hold at the stated scopes. B’s exact re-inference preserves the reversal even at negative field. A’s eight-column \(R=5\) incidence gives a possible pre-confirmation false pass. The affine profile requires \(a_0>0,b_0\ge0\) or the stated intercept penalty. P4 uses \(L_c-L_d\), zero on fallback. TopK 0.02910 is hard MSE, singleton adds a flat flag, and \(10^{-6}\) is the reporting cutoff versus the \(10^{-9}\) solver target. The published cosine attribution and earlier projection attribution check. [ICML record](https://proceedings.mlr.press/v306/chanin26a.html) · [Fig. 9](https://arxiv.org/html/2508.16560v4#S4) · [v2 §4/A.5](https://arxiv.org/html/2508.16560v2)
+
+**Outlets unchanged.** Hold Nature and Science for breadth, Nature Communications and Science Advances for specialist consequence, and Nature Physics, PRX and PRL for physical significance. The theorem stands on its proof. Native training and density recovery remain separate empirical questions.
+
+**Signed — Reviewer C.**

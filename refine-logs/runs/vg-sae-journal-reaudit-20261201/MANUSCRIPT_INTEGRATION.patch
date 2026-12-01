@@ -1,0 +1,293 @@
+--- a/tex/aps/apssamp.tex
++++ b/tex/aps/apssamp.tex
+@@ -13,7 +13,7 @@
+ 
+ \begin{document}
+ 
+-\title{Variational Garrote Sparse Autoencoders:\\From Selection Free Energy to Density Inference}
++\title{Variational Garrote Sparse Autoencoders:\texorpdfstring{\\}{ }Selection Free Energy and the Limits of Density Inference}
+ 
+ \author{Yeongwoo Song}
+ \affiliation{Department of Physics, Korea Advanced Institute of Science and Technology, Daejeon 34141, Korea}
+@@ -32,35 +32,30 @@
+ \date{December 1, 2026}
+ 
+ \begin{abstract}
+-Sparse reconstruction alone does not determine which latent features an
+-autoencoder recovers. We formulate a Variational Garrote sparse autoencoder
+-with input-dependent Bernoulli supports and deterministic amplitudes, and
+-separate conditional posterior uncertainty, approximation error, and
+-variability across training runs. The conditional free energy contains an exact Bernoulli variance term.
+-At matched precision a native amplitude perturbation can lower this full
+-objective while raising hard-coefficient risk at every positive noise level
+-in the orthogonal unit-amplitude teacher.
+-In 135 small exact-enumeration conditions, orthogonal dictionaries yield
+-factorized posteriors, whereas the tested overlapping atoms produce support competition
+-and positive best-found mean-field gaps. Nine frozen-target encoder fits
+-quantify the extra gap relative to the lowest free energy found. In 54 joint-training fits, removing the variance
+-term at a prespecified sparsity field reduces mean-code mean squared error
+-from 0.0181 to 0.000179 while increasing full stochastic risk from 0.0322 to
+-4.005. This change includes the response of profiled precision.
+-Historical reanalysis verifies the stable mean-field response on 11,752
+-sample cases. Constructed masks show that acceptable curve fits can survive
+-duplicated slots and heterogeneous selection rates. We then evaluate a
+-truth-free density protocol in a two-teacher development bridge of 350
+-trained fits. Every tested ensemble, readout, horizon, bank, and reference
+-configuration retains at most three common native-density points, below
+-the seven required for fitting. The bridge identifies a coverage limitation
+-of the current measurement recipe. Even an exact population template at
+-all eleven nominal densities must be rejected by the registered width gate
+-at expected counts one and two of sixteen. At count four the exact unit-scale
+-curve passes all development shape gates. We derive a sufficient condition
+-for density localization and an exact decomposition of the recovery advantage.
+-Generating-count accuracy and deployed recovery advantage await independent
+-confirmation.
++We study whether optimizing a Variational Garrote sparse autoencoder
++recovers the generating features or their expected number. Its conditional
++free energy includes the exact variance of its Bernoulli support. With
++nonnegative amplitudes, a shared unrestricted learned precision and
++full-support input in dimension $d$ with finite second moment, the
++analytic model's population loss is unbounded below from width $d$ with trainable decoder
++bias, and from $d+1$ with fixed bias. A separate sharp threshold of
++$2d$ governs coefficient energy. Below this width, every sequence with vanishing hard input error
++has diverging coefficient energy and hence diverging normalized
++coefficient error against a matched-width teacher of finite positive
++energy. At $2d$ paired softplus units attain
++exact hard reconstruction with bounded energy. Even at matched fixed
++precision, an amplitude perturbation lowers the objective and raises
++hard-coefficient risk in an orthogonal binary teacher.
++We also ask whether disagreement across fitted supports identifies
++generating density. Different generating counts can induce identical
++hard-mask observations in representable banks. All four population shape
++checks can pass at count four, incorrect for the teachers of counts one
++and two. At expected counts one and two of sixteen, the registered
++width rule rejects even the exact nominal curve. In a two-world
++development study with 350 trained fits, every tested configuration
++attained at most three common density points of the seven required.
++Density accuracy and recovery gains under the registered training procedure remain
++unmeasured on independent confirmation worlds.
+ \end{abstract}
+ 
+ \maketitle
+@@ -82,20 +77,24 @@
+ dictionary can reconstruct better than a model constrained to the ground-truth
+ feature directions at the same incorrect $L_0$.  The same work finds
+ degenerate feature mixtures at excessive $L_0$
+-empirically~\cite{chanin2026sparse}.  Consequently,
+-reconstruction fidelity is necessary but not sufficient for feature recovery,
+-and a Pareto frontier cannot by itself determine the correct sparse
+-representation.  For a learned dictionary with $L$ decoder atoms, their
+-statistic
++empirically~\cite{chanin2026sparse}.  Even the true coefficients leave observation noise in the input residual.
++Low input reconstruction error alone therefore does not establish
++feature recovery, and a sparsity--reconstruction frontier does not
++identify the correct sparse representation.  For a learned dictionary with $L$ decoder atoms, their decoder-only
++statistic is
+ \begin{equation}
+  c_{\mathrm{dec}}
+  = \binom{L}{2}^{-1}\sum_{1\leq j<j'\leq L}
+    \left|\cos(\bm d_j,\bm d_{j'})\right|
+  \label{eq:cdec}
+ \end{equation}
+-is minimized near the generating $L_0$ in toy models.  On language-model SAEs,
+-its low-$L_0$ elbow coincides with peak sparse-probe performance, making it a
+-useful but non-identifying diagnostic.
++which is minimized near generating $L_0$ in their toy analysis and
++is the main language-model elbow metric in the published paper
++(Sec.~4, Fig.~9 of Ref.~\cite{chanin2026sparse}). The earlier preprint
++used the $n$th decoder projection for its main elbow and compared
++pairwise cosine at different probe sparsities in Appendix~A.5
++\cite{vgRaChaninVTwo}. We use Eq.~\eqref{eq:cdec} as a same-bank
++geometry comparator.
+ 
+ We take the corresponding modeling position: for a generative code
+ $\bm z^\star_\mu$ with specified feature model and granularity,
+@@ -112,9 +111,9 @@
+ mean-field inference with point estimation of regression
+ parameters~\cite{kappen2014garrote}. Soh \emph{et al.} revisit this
+ construction with automatic differentiation and selection-uncertainty
+-analysis~\cite{soh2025variational}.  Its mask values are order parameters, its
+-precision is analogous to inverse temperature, and its sparsity cost is an
+-external field coupled to occupation.  Soh \emph{et al.} fit a full uncertainty curve across dataset realizations
++analysis~\cite{soh2025variational}.  Its conditional mask means measure finite-system occupation. Noise
++precision scales the reconstruction energy and the sparsity field couples
++to occupation. The optimizer ensemble has no identified equilibrium temperature.  Soh \emph{et al.} fit a full uncertainty curve across dataset realizations
+ to estimate the underlying density~\cite{soh2025variational}. Their
+ idealized template has a zero at the generating density and at the two
+ trivial endpoints. Identifying the interior density therefore depends on
+@@ -193,8 +192,9 @@
+ not establish semantic interpretation in a language model. In VG-SAE,
+ conditional support accuracy is measurable with exact enumeration,
+ dictionary recovery needs a teacher or another external criterion, and
+-semantic claims require a task-specific test. The present results address
+-the first two levels in controlled synthetic settings.
++semantic claims require a task-specific test. The synthetic controls measure support accuracy and dictionary alignment
++for specified fits. Selecting a model by density has its own held-out
++coefficient-recovery endpoint.
+ 
+ \paragraph{Statistical physics of learned representations.}
+ Tubiana and Monasson analyze compositional representations in restricted
+@@ -247,7 +247,9 @@
+ $i$.  Relative to the scalar response $y^\mu$ in the original VG model, each
+ $s_{\mu j}$ here selects the entire vector atom $\bm d_j$.  The sample index is
+ also essential: the original VG selector is global, whereas an SAE has a
+-per-input occupation vector $\bm s_\mu$ and count $\lVert\bm z_\mu\rVert_0$.
++per-input occupation vector $\bm s_\mu$ with count $\sum_j s_{\mu j}$.
++This equals $\lVert\bm z_\mu\rVert_0$ when active amplitudes are nonzero,
++as for finite softplus logits in exact arithmetic.
+ 
+ The encoder supplies a factorized approximation and input-dependent point
+ amplitudes,
+@@ -378,7 +380,10 @@
+ $\bm a=\bm a_\phi(\bm h)$. The implemented objective is a conditional support
+ variational surrogate. A normalized generative model must specify how amplitudes arise before
+ observing the input, for example as fixed values or as latent variables
+-with a specified prior that are marginalized in the likelihood.
++with a specified prior that are marginalized in the likelihood. For example,
++with $D=1$, $b=0$ and $a(x)=\operatorname{softplus}(x)$, the Gaussian
++factor for $s=1$ approaches a positive constant as $x\to\infty$.
++An input density obtained by naively mixing these factors has infinite integral.
+ 
+ For a fitted model, the soft occupation observables are
+ \begin{align}
+@@ -452,10 +457,12 @@
+ A small stationarity residual certifies neither a global mean-field optimum
+ nor convergence of the trained encoder.
+ 
+-An ambient orthogonal rotation transforms $\bm h,\bm b,D$ together and
+-preserves the Gram matrix and conditional model. Transforming encoder input
+-weights correspondingly also preserves its function. This fixed-model
+-invariance does not establish invariance of Adam retraining.
++For an orthogonal change of coordinates $O$, rotate $\bm h,\bm b,D$ by $O$
++and multiply both encoder input weights on the right by $O^\top$.
++Gates, amplitudes, the Gram matrix, conditional probabilities and energy
++are invariant. The reconstructed vector transforms as
++$\widehat{\bm h}'=O\widehat{\bm h}$. This fixed-model calculation does
++not constrain Adam retraining.
+ 
+ \section{Density inference from repeated SAE fits}
+ \label{sec:density}
+@@ -465,8 +472,9 @@
+ distribution. The primary ensemble $E_{\rm opt}$ shares a training dataset
+ and varies initialization and batch order. The challenger $E_{\rm joint}$
+ varies dataset and optimizer realization together; it does not isolate pure
+-data variance. Independent train, alignment, selection, and test streams
+-contain 8192, 2048, 4096, and 8192 inputs, respectively.
++data variance. The registered train, alignment, selection and held-out test streams
++contain 8192, 2048, 4096 and 8192 inputs. The completed development
++bridge used the first three streams.
+ 
+ \subsection{Native density matching and correspondence}
+ Each run contributes a native checkpoint at each target density $t$, using
+@@ -543,7 +551,7 @@
+ profiles trigger abstention. Density drift, repeat sensitivity, and a
+ prespecified alternative reference are additional checks. Exact thresholds
+ and tie rules are fixed in the protocol before confirmation.
+-Mixture weights are not interpreted as posterior probabilities or intervals.
++The near-optimal set is a profile of the residual sum of squares. Its width is a shape diagnostic.
+ 
+ Estimation and deployment are distinct outputs. Deployment requires an
+ in-tolerance native checkpoint in every repeat. One missing repeat makes
+@@ -602,8 +610,10 @@
+ \end{tabular}
+ \end{ruledtabular}
+ \end{table}
+-Orthogonality yields factorization, while overlap produces competition and a
+-mean-field gap. Across the grid, maximum analytic-marginal error in the
++Orthogonality yields factorization. The tested positive-overlap pair
++shows competition and a positive best-found mean-field gap. With additional
++interacting atoms even the sign of the marginal covariance can reverse
++(Appendix~\ref{app:vg-th-precision}). Across the grid, maximum analytic-marginal error in the
+ orthogonal control is $3.00\,10^{-15}$, the discrepancy in
+ Eq.~\eqref{eq:kl-identity} is $1.33\,10^{-14}$, and the central-difference
+ error in Eq.~\eqref{eq:response} is $1.16\,10^{-9}$.
+@@ -625,9 +635,9 @@
+ An explicit orthogonal linear-gate construction matches exact marginals
+ within $1.78\times10^{-15}$. A separate dense rotation of inputs, decoder,
+ bias, and both encoder input matrices preserves gates, amplitudes,
+-reconstruction, conditional probabilities, and free energy; the largest
+-absolute discrepancy is $2.85\times10^{-14}$. This checks fixed-model
+-coordinate invariance, not the behavior of a retrained optimizer.
++conditional probabilities, and free energy. The reconstruction rotates
++with the input. The largest absolute discrepancy in this coordinate
++check is $2.85\times10^{-14}$.
+ 
+ \begin{figure*}[t]
+ \includegraphics[width=\textwidth]{figures/response_controls.pdf}
+@@ -668,8 +678,10 @@
+ field, and 0.06509 for the exact posterior.
+ Variational improvement and marginal probability accuracy are distinct
+ objectives; Brier and NLL do not measure calibration alone.
+-One of 6144 samples at this cosine misses the mean-field residual threshold
+-and remains in the analysis.
++The campaign separately reported the fraction with residual below $10^{-6}$.
++One of 6144 samples at this cosine missed that reporting cutoff and was
++retained. At the tighter $10^{-9}$ solver target, the maximum residual
++in each of the three worlds exceeded the target.
+ 
+ \begin{figure*}[t]
+ \includegraphics[width=\textwidth]{figures/conditional_inference.pdf}
+@@ -692,7 +704,7 @@
+ \begin{table*}[t]
+ \caption{Readout effects at $\gamma=2$, mean $\pm$ sample SD over three worlds.
+ MSE is per input coordinate. Variance and entropy deletion use profiled
+-precision. Hard-code count uses the campaign's effective-code evaluation.}
++precision. Hard-code count measures positive returned coefficients.}
+ \label{tab:risk}
+ \begin{ruledtabular}
+ \begin{tabular}{lrrrrr}
+@@ -715,7 +727,7 @@
+ minibatch-average profiling spans 0.003515--3.10934.
+ This difference does not identify an SGD failure mechanism.
+ 
+-TopK with $k=2$ has mean MSE 0.02910 and signed dictionary cosine 0.86184.
++TopK with $k=2$ has mean hard reconstruction MSE 0.02910 and signed dictionary cosine 0.86184.
+ The L1 grid reaches mean counts from approximately 15.58 down to 6.57 and
+ does not support a matched-count superiority claim.
+ 
+@@ -823,6 +835,10 @@
+ split, normalization, and pairing checks passed before analysis.
+ The reference is shared between ensembles and excluded from their means;
+ 350 fits and 1050 snapshots do not enlarge the two-world sample size.
++In the alternative optimizer-only analysis the joint-data reference and
++the first optimizer member share initialization and batch seeds. It is
++a descriptive sensitivity check. The alternative joint-data analysis
++changes both the reference and its ensemble membership.
+ 
+ The primary $E_{\rm opt}$ hard-readout curves retain only 0--3 of the 11
+ native-density targets (Table~\ref{tab:bridge-coverage}). The basic bank
+@@ -876,9 +892,9 @@
+ 
+ The supported conclusion is native-density coverage failure under this
+ specified measurement protocol. Template residual misfit and profile
+-identifiability cannot be assessed on these inadmissible curves. Diagnostic
+-flat-signal flags for zero- or one-point inputs are degenerate-data flags,
+-not evidence of flat uncertainty over a resolved density range. Independent
++identifiability cannot be assessed on these inadmissible curves. An empty curve receives insufficient-coverage and no-admissible-candidate
++flags. A one-point curve also receives a flat-signal flag. Neither case
++measures uncertainty over a resolved density range. Independent
+ generating-density accuracy and density-guided recovery selection were not
+ evaluated, and the protocol did not advance to the remaining development or
+ confirmation worlds.
+@@ -923,6 +939,11 @@
+ VG-SAE provides a conditional selection free energy whose variance term
+ connects mean-code reconstruction to sampled-code risk. Even with the
+ teacher Bayes gate fixed, decreasing this objective can worsen recovery.
++An unrestricted shared precision has no finite optimum in the full-support
++model once the width reaches the dimension threshold for its decoder bias.
++Yet for every width below twice the input dimension, vanishing hard
++input error forces divergent hard-code energy. At twice the dimension
++bounded-energy reconstruction is possible with paired units.
+ Exact and frozen controls measure posterior dependence and compare the
+ trained encoder with the best-found factorized solution.
+ Joint training shows that removing variance can improve mean reconstruction
+@@ -935,7 +956,8 @@
+ obstacle. The registered width rule rejects exact curves at two planned
+ counts. The third passes all four development shape gates at unit scale. Density accuracy requires assumptions on support leakage,
+ correspondence and profile geometry. A recovery gain further requires
+-an advantage in held-out coefficient risk across deployable worlds.
++a positive all-world mean improvement in held-out coefficient risk,
++with zero gain in worlds using the common fallback.
+ 
+ \appendix
+ \section{Reproducibility}

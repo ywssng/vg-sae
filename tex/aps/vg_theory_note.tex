@@ -12,7 +12,15 @@ Variational Garrote sparse autoencoder?}
 The mean number of active generating features is a candidate operating point
 for sparse autoencoders. We derive conditions under which a curve of hard-gate
 disagreement across independent fitted models localizes that number. The
-error separates into leakage across teacher support, within-group heterogeneity,
+population training loss can be unbounded below at a width determined by
+the input covariance rank and the decoder bias. With full-support inputs
+and native affine logits with analytic softplus amplitudes, twice the input dimension is the least width that
+permits vanishing hard input error and bounded hard-code energy together.
+Below that width every sequence sending the population loss to minus
+infinity has divergent hard-code energy and divergent normalized
+coefficient error for a matched-width teacher of finite positive energy.
+A separate density error bound
+accounts for leakage across teacher support, within-group heterogeneity,
 correspondence, finite sampling and profile geometry. Even exact population
 ordinates at all eleven prescribed density targets force the registered
 width rule to abstain at expected counts one and two of sixteen. At four,
@@ -52,7 +60,8 @@ Differentiating this finite sum gives
 $-\partial_\gamma\mathbb E_{P_x}\sum_j s_j
 =\operatorname{Var}_{P_x}(\sum_j s_j)$, an exponential-family
 identity~\cite{vgThWJ}. Orthogonal decoder columns remove all pair
-interactions. Under a product $Q$ with means $m_j$, the expected squared
+interactions. The sign of a direct coupling alone does not determine
+the marginal covariance in a larger system (Appendix~\ref{app:vg-th-precision}). Under a product $Q$ with means $m_j$, the expected squared
 residual equals the mean-code residual squared plus
 $\sum_j a_j^2\|d_j\|^2m_j(1-m_j)$.
 On an interior mean-field stationary branch with positive-definite Hessian
@@ -88,7 +97,7 @@ relative to the decoder-only rule must be at most .02. Nonzero observation noise
 correspondence and a coarse native bank each give a concrete way either
 claim could fail. In a future protocol version, a prespecified absolute
 residual tolerance $\varepsilon$ would give the set
-$\{z:\min_{a,b\geq0}\|y-a g_z-b\mathbf1\|_m\leq\varepsilon\}$.
+$\{z\in\mathcal Q:\min_{a,b\geq0}\|y-a g_z-b\mathbf1\|_m\leq\varepsilon\}$.
 If Proposition 2's $D\leq\varepsilon$ and $\Gamma_{q_0}(h)>2\varepsilon$,
 this set contains $q_0$ and is confined to $|z-q_0|<h$. Its interval
 hull therefore has width less than $2h$ on that event, giving an explicit

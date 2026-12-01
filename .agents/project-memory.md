@@ -4,6 +4,15 @@
 [AGENTS.md](../AGENTS.md)에 두고, 여기에는 사실과 결정의 근거를 간결하게
 남긴다. 현재 코드와 사용자 정정으로 확인하면서 갱신한다.
 
+## 저널 적합성 재검토와 폭 경계 — 2026-12-01~02
+
+- 12월 1일 밤 사용자가 일시중지를 요청했을 때 독립 의견·토론·폭 판정 12건을 저장했다. 12월 2일 재개 요청을 받아 같은 네 세션이 최종 소스 다섯 파일과 따름정리·반례를 확인하고 각각 서명했다. 최종 검토 기록은 16건이다. [최종 서명과 원고 원본](../refine-logs/runs/vg-sae-journal-reaudit-20261201/PANEL.md) · [중단 당시 기록](../refine-logs/runs/vg-sae-journal-reaudit-20261201/RESUME_KO.md)
+- 부모 GPT-6.2 Astra Max와 GPT-6.2 Sol Max 검토자 네 명이 기본 속도로 원고를 다시 심사했다. 각자 전체 연구와 1차 문헌을 확인한 뒤 의견을 교환했다. 현재 원고의 Nature·Science·Nature Communications·Science Advances·Nature Physics·PRX·PRL 즉시 투고는 보류한다. [저널별 판정](../refine-logs/runs/vg-sae-journal-reaudit-20261201/JOURNAL_REVIEW_KO.md) · [심사 기록](../refine-logs/runs/vg-sae-journal-reaudit-20261201/PANEL.md)
+- 실수 연산의 아핀 sigmoid 게이트·아핀 softplus 진폭·단위 열 선형 디코더에서, 학습 편향을 쓰는 확률적 입력 위험의 정확한 하한은 상위 K개를 제외한 공분산 고유값의 합이다. 전체 지지의 d차원 입력에서 공유 정밀도를 무제한으로 학습하는 모집단 손실의 하한은 학습 편향 K≥d, 고정 편향 K≥d+1부터 음의 무한대다.
+- 유계 하드 계수와 0으로 수렴하는 하드 입력 오차가 양립하는 최소 폭은 2d다. K<2d이면 모든 그런 수열에서 하드 계수의 모집단 이차 모멘트가 발산하고, K≥2d에서는 반대 방향 softplus 쌍으로 유계 재구성이 가능하다. 폭 2d의 해석적 softplus에서는 유계 계수 경로의 평균 하드 활성 수가 2d로 간다. 20 초과 선형 분기를 쓰는 실제 함수의 실수 모형은 최소 폭을 유지하지만 평균 활성 수에는 반례가 있다. 실제 학습의 전형적 경로는 미확인이다. [증명](../tex/aps/vg_density_proofs.tex)
+- 양의 직접 결합도 세 번째 게이트를 주변화하면 양의 주변 상관을 허용한다. 하드 마스크 관측만 같은 세 직교 교사에서는 여섯 동일 가중치 셀의 기대 보고·정확 동시 성공률 상한이 2/3이다. 보정된 연속 로짓과 원시 입력은 같은 교사에서 밀도를 식별할 수 있다.
+- 350개 기존 적합은 생성밀도 0.09375인 두 세계에서 공통 밀도 0–3개로 최소 7개에 못 미쳤다. 새로운 학습·수치 실험·확인 데이터 개봉은 없었다. BR5 미해결, W2 보류, C2a·C2b 미평가. [전체 원고](../refine-logs/runs/vg-sae-journal-reaudit-20261201/VG_SAE_MANUSCRIPT.pdf) · [이론판](../refine-logs/runs/vg-sae-journal-reaudit-20261201/VG_SAE_THEORY.pdf)
+
 ## 원고 이론과 등록된 밀도 판정 — 2026-12-01
 
 - 부모와 GPT-6.2 Sol Max 네 검토자가 기본 속도에서 작업했다. 각 검토자는 연구 전체와 1차 문헌을 직접 검토하고 의견을 제출한 뒤 교차 심사했다. [논문 판단](../refine-logs/runs/vg-sae-paper-theory-20261201/PAPER_DECISION_KO.md) · [검토 기록](../refine-logs/runs/vg-sae-paper-theory-20261201/PANEL.md)

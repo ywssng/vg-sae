@@ -1,30 +1,286 @@
 \section{Proofs for the density and recovery results}
 \label{app:vg-th-proofs}
-\subsection{An escape direction for the learned-precision loss}
+\subsection{When the learned-precision loss is unbounded}
 \label{app:vg-th-precision}
-Take $d=K$, $D=I_d$, $b=-t\mathbf1$, constant $m_t=(1+e^{-t})^{-1}$
-and componentwise $a_t(x)=\log(1+e^{x+t})$. These functions are in the
-native sigmoid and softplus architecture with a centered encoder input.
-For a bounded teacher signal with independent Gaussian noise, the population
-mean squared reconstruction risk averaged over the product gates equals
+Let $X\in\mathbb R^d$ have finite second moment, mean $\mu$, and
+covariance eigenvalues $\lambda_1\geq\cdots\geq\lambda_d\geq0$.
+Use $K\geq1$ unit decoder columns, affine sigmoid gates, affine
+softplus amplitudes and the normalized product-gate KL at a fixed
+finite field. Write
+\[
+ R=\mathbb E_{X,S}\|X-b-D(S\odot a(X))\|^2
+\]
+for the full stochastic reconstruction risk, with $S$ drawn from the
+encoder. We take infima in real arithmetic over finite parameter vectors.
+The unrestricted positive precision is shared across inputs.
+
+\paragraph{Trainable decoder bias.}
+For $k=\min(d,K)$ the exact risk infimum is
+\[
+ \inf R=\Delta_K,\qquad \Delta_K=\sum_{i=k+1}^{d}\lambda_i .
+\]
+In particular the population loss has infimum $-\infty$ if and only
+if $K\geq\operatorname{rank}\operatorname{Cov}(X)$. The lower bound
+is the classical principal-subspace residual~\cite{vgRaPPCA}.
+Indeed every reconstruction lies in $b+\operatorname{span}D$.
+Orthogonal projection onto its complement gives a risk at least
+$\operatorname{tr}[(I-P)\operatorname{Cov}(X)]\geq\Delta_K$, where
+$P$ projects onto the decoder span. The last inequality follows by
+expanding in the eigenbasis: $0\leq P_{ii}\leq1$ and
+$\sum_i P_{ii}\leq k$.
+
+To attain the infimum in the limit with the native nonnegative
+amplitudes, take the first $k$ decoder columns to be leading orthonormal
+eigenvectors $u_i$, let $Y_i=u_i^\top(X-\mu)$, and set
+$b_t=\mu-t\sum_{i=1}^k u_i$. Set each of these gate probabilities to
+$m_t=(1+e^{-t})^{-1}$. Its amplitude is
+$\operatorname{sp}(Y_i+t)$, with $\operatorname{sp}(z)=\log(1+e^z)$,
+a native affine softplus of $X-b_t$. The risk in direction $u_i$ is
+\[
+ (1-m_t)\mathbb E(Y_i+t)^2+
+ m_t\mathbb E\operatorname{sp}(-Y_i-t)^2 .
+\]
+The first term tends to zero. For $t\geq0$ the second integrand is
+bounded by $(\log 2+|Y_i|)^2$ and tends to zero. The complementary
+residual has mean square $\Delta_K$. Extra columns, when $K>d$,
+may have constant amplitude $\operatorname{sp}(-t)$, so their
+combined norm tends uniformly to zero.
+
+At any positive risk the Gaussian term is minimized at $\beta=d/R$
+with value $d[1+\log(2\pi R/d)]/2$. The gate KL is nonnegative and
+uniformly bounded for finite $K,\gamma$. If $\Delta_K>0$ the loss
+therefore has a finite lower bound. If $\Delta_K=0$, along the
+construction one can take $\beta_t=d/(R_t+e^{-t})$, giving a bounded
+quadratic term and a normalization term tending to $-\infty$.
+With nondegenerate additive Gaussian noise the covariance rank is $d$.
+This is a population statement about the full learned-precision
+objective. Precision collapse has also been studied in normalized latent
+Gaussian models~\cite{vgRaVAE}. The present construction reconstructs
+the observed input using native point amplitudes and a uniformly bounded
+Bernoulli KL. It does not describe an optimizer trajectory or the minibatch
+objective with clipped risk.
+
+\paragraph{Fixed decoder bias.}
+Suppose $b=b_0$ is fixed and $X$ has full support in $\mathbb R^d$.
+Then the loss has infimum $-\infty$ exactly when $K\geq d+1$.
+For $K\leq d$, some unit $n$ satisfies $n^\top d_j\geq0$ for all
+decoder columns~\cite{vgRaDavis}. An $n$ orthogonal to the span
+suffices if the rank is below $d$. For an invertible square decoder,
+normalize $D^{-\top}\mathbf1$. Nonnegative coefficients place every
+reconstruction in the corresponding half-space. Thus
+\[
+ R\geq\min_{\|n\|=1}\mathbb E[(n^\top(X-b_0))_-^2]>0 ,
+ \qquad v_-=\max(-v,0).
+\]
+Full support makes each expectation positive. The finite second
+moment gives continuity by dominated convergence and the sphere is
+compact. This also holds uniformly for $b_0$ in any compact set.
+Hence at $K=d$ any sequence with $R\to0$ needs $\|b\|\to\infty$.
+
+For the noisy binary teacher there is also an explicit finite-risk
+bound. Let $X=b_\star+D_\star T+\sigma Z$, where $Z$ is standard
+Gaussian independent of $T$, $\sigma>0$, and $q_\emptyset=\Pr(T=0)>0$.
+For $K\leq d$, the same normal $n$ gives, whenever $\|b-b_\star\|\leq B$,
 \begin{align}
- R_t={}&(1-m_t)\mathbb E\|X+t\mathbf1\|^2\nonumber\\
-       &+m_t\mathbb E\|\log(1+e^{-X-t\mathbf1})\|^2 .
+ R &\geq q_\emptyset G_\sigma(B), \nonumber\\
+ G_\sigma(B)&=\sigma^2[(1+u^2)\Phi(-u)-u\varphi(u)]>0,
+ \quad u=B/\sigma .
+ \label{eq:vg-th-bias-tail}
 \end{align}
-The first term is $O((1+t^2)e^{-t})$. The second is $O(e^{-2t})$ by
-$\log(1+u)\leq u$ and the finite Gaussian exponential moments.
-At each finite $t$, take the single common precision $\beta_t=d/R_t$.
-The expected Gaussian negative log-likelihood term becomes
-$d[1+\log(2\pi R_t/d)]/2$. The product-gate KL to the fixed finite-field
-prior stays bounded, so the total tends to $-\infty$. This is an
-infimum over finite parameter vectors. A given optimizer may follow a
-different trajectory. A risk floor in the minibatch-profiled implementation or an
-externally fixed precision changes this argument. The escape also
-extends to $K>d$ unit-norm decoder columns. Keep the first $d$ columns
-and add $K-d$ arbitrary unit directions with amplitude one and firing
-probability $(1+e^t)^{-1}$. For their random sum $V_t$, Cauchy--Schwarz
-gives $\mathbb E\|V_t\|^2\leq(K-d)^2/(1+e^t)$. The total squared risk
-is at most $2R_t+2\mathbb E\|V_t\|^2\to0$ and the gate KL remains bounded.
+Here $\Phi,\varphi$ are the standard Gaussian distribution function
+and density. On the zero-support event the projected input relative
+to $b$ has mean $n^\top(b_\star-b)\leq B$ and variance $\sigma^2$.
+The squared negative part decreases with its argument. Integrating it
+for a Gaussian of mean $B$ gives the display. For independent common-$p$
+teacher bits $q_\emptyset=(1-p)^{K_\star}$, with $K_\star$ the teacher
+width. A smaller population risk forces $\|b-b_\star\|>B$.
+This finite certificate refers to stochastic reconstruction risk.
+
+For $K=d+1$ take columns $e_1,\ldots,e_d,-\mathbf1/\sqrt d$ at
+the fixed origin $b_0$. Give the first $d$ slots amplitudes
+$\operatorname{sp}(t+X_i-b_{0,i})$ and give the last slot constant
+amplitude $\sqrt d\,t$ (a finite softplus logit for $t>0$).
+With every gate on, the offset cancels and the residual tends to zero
+in mean square by the same domination. Give all gates probability
+$m_t$. Removing their random missed contributions adds mean square
+at most $(d+1)(1-m_t)\sum_j\mathbb E[a_j^2]=O((1+t^2)e^{-t})$.
+Extra columns can again vanish uniformly. This proves the converse.
+Training bias also affects the dynamics of shallow ReLU autoencoders
+in high-dimensional SGD analyses~\cite{vgRaRefinetti}. The threshold
+here concerns conic reconstruction with the specified nonnegative amplitudes. It is a change in boundedness across model
+classes, without a thermodynamic limit.
+
+Full support cannot be replaced by nonsingular covariance in the fixed-bias
+claim. At $d=K=1$, $b_0=0$, take $X$ supported on $1,2$, both with
+positive probability. One affine logit interpolates
+$\operatorname{sp}^{-1}(1),\operatorname{sp}^{-1}(2)$ at these two
+inputs. Thus the amplitude equals $X$ exactly. With the gate tending
+to one, $R\to0$ and the hard code stays bounded. For signed affine
+amplitudes the identity map itself gives a fixed-bias square escape
+even with full support.
+
+\paragraph{Every loss escape in the square model destroys coefficient recovery.}
+Suppose $K=d$, the bias is trainable, and the input has full support and
+finite second moment. Consider any sequence of native parameters with
+population loss tending to $-\infty$. The preceding lower bound at
+given $R$ forces $R\to0$ and the Gaussian normalization forces
+$\beta\to\infty$. The compact-bias half-space bound forces
+$\|b\|\to\infty$. Let $z_h=H\odot a$, where $H_j=1[m_j>1/2]$,
+and let $z_m=m\odot a$. Unit columns give $\|D\|_{\rm op}^2\leq K$.
+Write $V_a=\mathbb E\sum_j m_j(1-m_j)a_j^2$ for the variance term.
+Since $(H_j-m_j)^2\leq m_j(1-m_j)$, the triangle inequality in $L^2$
+and the product-gate variance decomposition give
+\begin{align}
+ \|X-b-Dz_h\|_{L^2}
+ &\leq \|X-b-Dz_m\|_{L^2}
+       +\sqrt{K V_a} \nonumber\\
+ &\leq \sqrt{(1+K)R}.
+\end{align}
+Here $\|V\|_{L^2}=(\mathbb E\|V\|_2^2)^{1/2}$. This hard-error
+bound holds at every width under product gates and unit columns.
+Thus hard input reconstruction error tends to zero. Yet
+$\sqrt K\|z_h\|_{L^2}\geq\|b\|-\|X\|_{L^2}-\sqrt{(1+K)R}$
+tends to infinity. For any teacher coefficients $z^\star$ with finite
+positive energy and any slot permutation $\Pi$, the reverse triangle
+inequality gives
+$\|\Pi z_h-z^\star\|_{L^2}\geq\|z_h\|_{L^2}-\|z^\star\|_{L^2}$.
+Hence the population hard-coefficient NMSE tends to infinity along
+\emph{every} such sequence.
+
+\paragraph{The sharp width for bounded hard coefficients.}
+With affine hard gate decisions, affine softplus amplitudes and unit decoder
+columns, width $2d$ is necessary and sufficient for a sequence on a
+full-support input law of finite second moment to have both vanishing hard
+input mean-square error and bounded hard-code second moment. Bias may be
+fixed or trained. In particular, for $d<K<2d$ both fixed and trained
+bias allow stochastic risk to vanish, yet every such sequence has
+divergent hard-code energy. At $K=d$ this conclusion applies whenever
+bias training permits escape. For a matched-width teacher of finite positive coefficient
+energy, the permutation-aligned hard-coefficient NMSE then diverges as well.
+
+To prove necessity, suppose such a sequence of bounded-energy codes
+exists at width $K$. Write the thresholded code in each slot as
+\[
+ z_{j,n}(x)=1[g_{j,n}(x)>0]\operatorname{sp}(\ell_{j,n}(x))
+\]
+for affine functions of $x$. The bounded code energy, vanishing hard
+residual and unit columns bound the biases since
+$\|b_n\|\leq\|X\|_{L^2}+\sqrt K\|z_n\|_{L^2}
++\|X-b_n-D_nz_n\|_{L^2}$. Pass to a subsequence on which biases and
+all columns converge. For each slot take a subsequence on which the
+gate form is either identically zero at every step (hence off), or
+nonzero at every step. In the latter case normalize the affine vector
+including the intercept to unit norm, which preserves its sign. Pass to limits,
+choosing subsequences jointly for all slots. Each limiting gate is
+constant or fixes a half-space away from its zero hyperplane.
+For the amplitudes pass to a further subsequence on which each affine
+coefficient vector either converges to a finite vector or goes to
+infinity in norm with a limiting unit direction.
+
+In the latter case call the corresponding limiting normalized affine
+form $v$. No open ball can have both limiting gate on and $v>0$.
+On a smaller ball both signs would be separated from zero and
+$\operatorname{sp}(\ell_{j,n})$ would diverge uniformly. Full support
+assigns positive mass to that ball, contradicting bounded energy.
+On $v<0$ the amplitude tends to zero. Consequently such a slot has
+zero pointwise code limit off the exceptional hyperplanes. Slots with
+finite limiting affine forms give exactly the corresponding gated
+softplus there. This argument permits mass on the hyperplanes and code
+concentration near them. On every open cell of their complement the
+limiting reconstruction is continuous. Fatou's inequality applied
+to the squared residual makes it equal to $x$ almost surely on that
+cell, and full support then gives equality at every point of the cell.
+
+Choose a unit direction $u$ not orthogonal to any nonzero exceptional
+hyperplane normal or to any nonzero finite limiting amplitude slope
+$w_j$. For all sufficiently large $r$, both $ru$ and $-ru$ are interior
+to cells with locally constant gates. Differentiate the limiting
+identity on each cell and let $r\to\infty$. A finite slot with slope
+$w_j$ contributes either zero or $d_j w_j^\top$ on the positive
+ray, and can contribute only if $w_j^\top u>0$. On the negative ray it
+can contribute only if $w_j^\top u<0$. This follows from the two
+limits of the softplus derivative. Each limiting Jacobian is $I_d$,
+so each ray needs at least $d$ rank-one terms. The contributing sets
+are disjoint, giving $K\geq2d$. We differentiate the limiting
+identity on open cells, without interchanging derivatives and parameter
+limits. In particular absence of a bounded-energy subsequence forces
+divergence of energy whenever hard input error vanishes at $K<2d$. At
+any fixed finite upper bound on hard-code energy and fixed input law,
+the infimum of the hard reconstruction error is therefore strictly positive
+below this width.
+
+\paragraph{Hard occupancy at the minimal width for analytic softplus.}
+At $K=2d$, every bounded-hard-energy sequence with hard input error
+tending to zero satisfies
+$\mathbb E\sum_j H_{j,n}(X)\to2d$ for the analytic softplus.
+Take any convergent extraction in the preceding proof. If on some open
+cell even one slot vanishes or has its gate off, the identity on that
+cell is a sum of at most $2d-1$ finite affine-softplus terms and a bias.
+With the active set held fixed this expression is real analytic on all
+of $\mathbb R^d$. By the identity theorem it equals $x$ everywhere.
+Its Jacobians on two generic opposite rays would then require $2d$
+distinct slots, a contradiction. Thus no normalized limiting gate
+can be off on any open half-space or identically off. Every such
+limit is a positive constant affine form, so each hard bit tends to
+one at every fixed input along this extraction. Bounded convergence
+gives the count conclusion. Applying the argument to subsequences
+excludes any other limiting mean count. This statement concerns
+occupancy, not the magnitude of the active coefficients.
+
+For comparison, the factor two is known for injectivity of a single
+ReLU layer~\cite{vgRaInjective}, and paired rectifiers permit
+reconstruction~\cite{vgRaCReLU}. Softplus itself is strictly increasing.
+Here the necessity concerns population approximation by a \emph{linear}
+decoder, moving affine gates and amplitudes, and bounded coefficient
+energy. For sufficiency at the planned width $K=2d$, at fixed
+bias $b_0$, use decoder columns $e_i,-e_i$ and amplitudes
+$\operatorname{sp}(Y_i),\operatorname{sp}(-Y_i)$, where
+$Y_i=X_i-b_{0,i}$. Their difference equals $Y_i$ exactly. Set all
+gate probabilities to $m_t\to1$. For $m_t>1/2$ the hard code is
+independent of $t$ and has finite energy. Extra slots at $K>2d$ may have
+an always-off hard decision and vanishing amplitude. The stochastic risk tends
+to zero by the same missed-contribution bound, and a common precision
+again sends the loss to $-\infty$. Thus bounded coefficient risk is
+possible along an escape in this overcomplete class.
+
+The exact paired identity uses the analytic softplus in real arithmetic.
+The implementation calls PyTorch's default softplus, which returns its
+linear branch for inputs above $20$. Writing $\operatorname{sp}_{20}$
+for that rule before floating-point rounding, the paired scalar
+reconstruction is exact for $|y|\leq20$ and obeys
+\[
+ |\operatorname{sp}_{20}(y)-\operatorname{sp}_{20}(-y)-y|
+ \leq \log(1+e^{-20}).
+\]
+Outside the central interval only the larger input takes the linear
+branch, leaving the small opposite tail when both gates are on.
+
+The sharp $2d$ width also holds for this thresholded activation in real
+arithmetic. For sufficiency keep the same bounded-energy amplitudes
+$\operatorname{sp}_{20}(\pm y)$ but use affine gate logits
+$n(y+20)+\sqrt n$ and $n(20-y)+\sqrt n$. In the limit both gates are
+on for $|y|\leq20$, including the endpoints. Above $20$ only the positive
+linear branch is on, and below $-20$ only the negative linear branch
+is on. The limiting reconstruction is exactly $y$. For every $y$ the
+conditional stochastic error tends to zero. It is bounded by a constant
+times $1+y^2$ since both amplitudes have at most linear growth, so the
+population hard and stochastic errors vanish even with atoms at the
+switch points. The hard-code energy is uniformly bounded. Each pair's
+limiting mean count is $1+\Pr(|Y_i|\leq20)$, strictly below two for
+full-support inputs. Thus the analytic all-on conclusion at equality
+does not extend to this activation rule.
+
+For necessity in the preceding open-cell proof, add the hyperplane
+$\ell=20$ for each finite limiting nonconstant amplitude logit $\ell$.
+If the limiting logit is identically $20$, take a subsequence where its
+difference from $20$ is identically zero throughout, or normalize the
+nonzero affine deviations and add their limiting zero hyperplane if
+nonconstant. Off this plane the amplitude limit is constant on each
+cell (either $20$ or $\operatorname{sp}(20)$). Its Jacobian contribution
+is zero. Divergent logits obey the same open-ball argument, and the
+derivative limits at either end are still zero and one. The opposite-ray
+rank bound therefore remains $2d$. Arithmetic saturation, finite
+roundoff and finite-horizon optimizer behavior are separate issues.
 
 \paragraph{A conditional optimality certificate.}
 For the product free energy at a fixed input and parameters, let
@@ -37,6 +293,36 @@ gives $F(m)-\min F\leq\|\nabla F(m)\|_2^2/(2c_*)$. This bound uses the
 free-energy gradient. A residual in gate probability coordinates requires
 its own conversion. No global conclusion follows from this certificate
 when its curvature condition fails.
+
+\paragraph{Which field is held fixed.}
+For fixed input, dictionary and amplitudes write the dimensionless
+energy as $\beta E+\gamma N$, where $E$ is the residual energy and
+$N$ the occupation. The finite partition sum is positive and real
+analytic at all finite real fields. Differentiation gives
+$\partial_\beta\langle N\rangle|_\gamma=-\operatorname{Cov}(N,E)$.
+If a chemical potential $\mu_{\rm ch}$ is instead held fixed in a
+grand-canonical writing, $\gamma=-\beta\mu_{\rm ch}$ and the derivative
+is $-\operatorname{Cov}(N,E)+\mu_{\rm ch}\operatorname{Var}(N)$.
+Neither path changes the fitted model. A comparison of models retrained
+at different fields has additional parameter dependence.
+
+\paragraph{Direct interactions and marginal correlations.}
+For unit amplitudes the conditional odds ratio of two bits, with every
+other bit fixed, is $e^{-J_{12}}$. Marginalization can reverse its
+sign on the log scale. Use three unit columns with Gram entries
+$G_{12}=1/8$, $G_{13}=G_{23}=1/2$. The leading principal minors
+are positive and $\det G=35/64$, so these columns exist.
+At $\beta=8$, $\gamma=0$, $x-b=d_3$ the third log field is $4$,
+$J_{13}=J_{23}=4$ and $J_{12}=1$. Summing over the third bit gives
+the marginal odds ratio
+\[
+ e^{-1}\frac{(1+e^4)(1+e^{-4})}{4}
+   =e^{-1}\cosh^2(2)>1 .
+\]
+The conditional odds ratio is $e^{-1}<1$, while the marginal
+covariance is positive. Thus a positive decoder overlap fixes the
+direct coupling and can coexist with either sign of marginal
+association in a larger model.
 
 \subsection{A strict objective--recovery reversal at matched precision}
 \label{app:vg-th-reversal}
@@ -67,6 +353,26 @@ $h$. Thus some finite $t>0$ strictly reverses the rankings for any
 fixed $p,\sigma$ in this class. The masks and dictionary coincide in the
 two candidates. The result makes no uniform effect-size or global-optimum
 claim.
+
+\paragraph{Reoptimizing the conditional support.}
+The strict reversal persists when the support distribution is re-inferred
+exactly at the perturbed amplitude. At $t=0$ the frozen Bayes gate is
+already optimal; for $t>0$ its decreased free energy is a feasible upper
+bound on the new optimum. To check the new hard readout, set $z=y-h$
+and $v=a_t(y)-1$. The sign of $v$ is the sign of $z$ and $|v|\leq t|z|$.
+The new exact logit divided by $\beta$ is
+\[
+ a_t(z-v/2)+(\gamma/\beta)v .
+\]
+For $\gamma\geq0$ and $0<t<2$ this has the original sign for every
+$z\ne0$. For $\gamma<0$, take $t$ small enough that
+$(1-t/2)/2>|\gamma|t/\beta$. Then the sign is unchanged wherever
+$a_t\geq1/2$. A changed bit must have $a_t<1/2$ and $|z|>1/(2t)$,
+an event of probability $O(t^2)$ by the second moment. Switching the
+bit there changes squared coefficient error by at most $a_t^2+2a_t$.
+This contributes $O(t^2)$ to the risk and preserves its strictly
+positive first derivative. The re-inferred gate need not be affine;
+the frozen-gate reversal itself lies entirely in the native encoder.
 
 \subsection{Teacher alignment and approximate one-sided selection}
 For the lower branch, the two conditional means of $\pi^\circ$ given
@@ -118,6 +424,69 @@ reporting probability, since the three success intervals are disjoint.
 This concerns representable banks and the indicated observations.
 Whether a finite-repeat width gate reports or a specified training
 algorithm produces such weights is a separate question.
+
+\paragraph{Accuracy under indistinguishable observations.}
+The comparison construction rotates to any orthogonal teacher $O$:
+use decoder $O$ and compare the entries of $O^\top X$. Isotropic
+Gaussian noise and iid supports make the eight comparison bits fair
+and independent conditional on $O$, for every $p$. This is a
+representable choice of weights oriented to the teacher, not a result
+on learned weight distributions.
+
+Index the three counts $1,2,4$ by $i$. Let $P_i$ be the law of
+everything the rule may use in an orthogonal world, and $A_i$ the
+event that it reports within 20\% of count $i$. These decision events
+are disjoint. Randomized decisions may include an independent random
+seed in the observations. For any anchor $j$, the definition of total
+variation gives
+\[
+ \sum_i P_i(A_i)\leq P_j(\mathrm{report})
+           +\sum_{i\ne j}\|P_i-P_j\|_{\rm TV}.
+\]
+In the constructed hard observation all three laws coincide even if
+the common decoder, fixed controls and independent decision randomness
+are supplied. If the other dictionary family succeeds in every world,
+the expected joint report-and-accuracy fraction in the equally
+weighted six cells is still at most $2/3$, below the registered $70\%$.
+If the three pairwise distances are at most $\delta$ the corresponding
+bound is $2/3+\delta/3$. This applies to the stated observation laws.
+It bounds an expectation and does not bound the realized fraction by
+the same number in every finite confirmation panel.
+
+\paragraph{What the threshold discards.}
+In the same construction one active comparison has calibrated logit
+$L=X_1-X_2$ in teacher coordinates. Its sign is fair for every $p$.
+The probability scale of the sigmoid, if observed rather than only
+its median-threshold decision, determines $L$ by inversion in exact
+arithmetic. Independence gives its real characteristic function
+\[
+ \phi(t)=e^{-\sigma^2t^2}\{1-2p(1-p)(1-\cos t)\}.
+\]
+In particular $\phi(2\pi)>0$ and
+$\phi(\pi)/\phi(2\pi)^{1/4}=(1-2p)^2$. The two population moments
+identify $p$ for $0<p\leq1/2$ even when the noise variance is unknown.
+The complementary value $1-p$ gives the same law.
+This requires access to the distribution of an enabled comparison
+with known gain and intercept. A fitted aggregate soft-uncertainty
+curve need not retain these moments. The calculation establishes a
+boundary of the hard-mask impossibility. Related work uses shifted
+one-bit thresholds to recover signal norms~\cite{vgRaOneBit}.
+
+For an input-only comparison, suppose $X=b+DT+\epsilon$ for $K$ independent
+unit-amplitude Bernoulli bits with common probability $p$, unit dictionary
+columns, and independent centered noise of known covariance $\Sigma$.
+Then
+\[
+ \frac{\mathrm{tr}\,\mathrm{Cov}(X)-\mathrm{tr}\,\Sigma}{K}=p(1-p).
+\]
+This identifies $p$ on the sparse side for both teacher geometries,
+without knowing $D$ or $b$. If isotropic Gaussian noise has unknown
+variance, the bounded signal gives
+$\lim_{t\to\infty}2t^{-2}\log\mathbb E\exp(t u^\top X)=\sigma^2$
+for any unit $u$. This population identity supplies no finite-sample rate.
+With unrestricted bias and feature signs, replacing $(D,b,T)$ by
+$(-D,b+D\mathbf1,\mathbf1-T)$ also shows why the choice of sparse
+branch matters.
 
 A complementary limitation follows from independent additive Gaussian
 observation noise with positive-definite covariance. Assume each teacher
@@ -230,7 +599,8 @@ admissible candidates cannot fit the same exact positive-scale template
 perfectly. Closely spaced points can make the lower bound weak.
 
 There is also a symmetric contrast for a template with a separately
-justified nonzero amplitude $a_0$ and intercept $b_0$. Suppose both the
+justified amplitude $a_0>0$ and feasible intercept $b_0\geq0$.
+The trial $(a_0,b_0)$ must be allowed by the nonnegative fit. Suppose both the
 teacher parameter $p$ and the admissible candidates lie strictly between
 the third-smallest and third-largest observed abscissae. Let $D_L$ and
 $D_R$ be the second divided differences on the lowest and highest
@@ -246,8 +616,10 @@ therefore gives
       \max(\|D_L\|_2,\|D_R\|_2)\nonumber\\
  &\times[2e_0+a_0\sqrt m\,|q_0-p|] .
 \end{align}
-Allowing the profile to fit arbitrary scale and intercept does not supply
-the required error budget $e_0$ for a particular teacher.
+If $b_0<0$ is scientifically justified instead, the feasible trial
+$(a_0,0)$ costs at most an additional $\sqrt m\,(-b_0)$ in the bracket.
+A fitted scale and intercept alone do not supply the required
+teacher-specific error budget $e_0$.
 
 \subsection{Width of the exact-template profile}
 We give a certificate using only the rational design constants in
@@ -435,6 +807,59 @@ population observations pass all four development shape checks even in
 the two worlds whose teacher density differs from $1/4$. Finite-repeat
 confirmation and deployment remain separate requirements.
 
+\paragraph{A false shape pass with five fitted banks.}
+The four development shape checks alone can give a false pass with five
+fitted banks. The bridge used three repeats; five is the planned
+confirmation repeat count. On both even-sized panels let each of the eight fair sign columns
+be balanced, an event of positive probability. Below are column counts
+of banks selecting each of the eight slots in the two groups, with
+digits ordered by slot. A dash denotes an unused group.
+\[
+\begin{array}{c|c|c}
+ \text{control}&\text{comparison}&\text{other}\\\hline
+ \ell=1&21110000&-\\
+ \ell=5&44443321&-\\
+ \ell=7&34445555&-\\
+ w=3&22100000&21110000\\
+ w=8&31111111&43311111\\
+ w=14&43332221&44444221\\
+ w=19&44433331&44444555
+\end{array}
+\]
+For each group allocate consecutive columns' selections cyclically
+modulo five. Each column uses distinct repeats and each group total
+is a multiple of five, so every repeat has the prescribed size.
+The upper rows give allowed pairs $(n_v,n_0)=(1,1),(2,3),(4,5),(5,7)$.
+Other controls may duplicate these masks or stay off. Identity decoders
+fix all matchings and the balanced panels have zero density drift.
+Thus this event has positive probability for the constructed bank law.
+
+The contribution in units of $1/640$ from a column of count $k$ is
+$k(5-k)$ in the comparison group and $2k(5-k)$ in the other group.
+At the same seven abscissae the data are
+$y=(18,38,18,52,106,116,80)/640$. With $v=g_{.250}$,
+$\|y-v\|_2^2=31/(12\cdot640^2)<.0026^2$ and
+$\mathrm{SST}(y)=68032/(7\cdot640^2)$. For
+$r_y^2=S_{\min}+.05\mathrm{SST}(y)$ this gives
+$.034<r_y$ and $r_y^2<.001207$. The observed ordering gap is
+$34/640$, excluding $z\geq.300$ since $(34/640)^2/2>.001207$.
+The comparison cone at $.250$ contains a ball of radius at least
+$.1875(r_y-\|y-v\|_2)>.05^2$, exceeding the quadratic chord bound.
+The near grid is connected and has width at most $.080$.
+To rule out a minimizing endpoint at $.219$, reflect the abscissae and
+parameters about $1/2$ and apply Eq.~\eqref{eq:vg-th-contrast} to
+$5/32,10/32,16/32$ on the reflected lower branch. The three absolute
+weights are below $1,4.5,5$, so their norm is below seven. The distance
+of $v$ to this endpoint's affine span is at least
+$(.031/.75)/7>2\|y-v\|_2$. Its residual against $y$ exceeds the
+trial residual at $.250$. Finally $\operatorname{range}(y)=98/640$ and
+$\operatorname{range}(g_z)\leq1/4$ force an optimal scale above $.59$.
+The trial residual and signal range meet the remaining criteria. The
+four finite development shape checks therefore can pass at an inferred
+density in $(.219,.300)$, wrong for both lower-count teachers.
+The construction supplies neither a frequency under the actual optimizer
+nor confirmation-bootstrap or deployment performance.
+
 \subsection{Deployed risk and the teacher amplitude}
 At unit teacher amplitude the squared error $(aH-T)^2$ equals $1$ on
 misses, $a^2$ on spurious activations, $(a-1)^2$ on joint activations,
@@ -451,6 +876,24 @@ the exact numerator is
 $\langle T(1-H)c^2+(1-T)Ha^2+TH(a-c)^2\rangle$ and the denominator is
 $\langle Tc^2\rangle$. The unit-teacher comparison must then be rederived
 with its appropriate weights.
+
+\paragraph{Optimal hard recovery need not have the generating density.}
+For the scalar teacher in Appendix~\ref{app:vg-th-reversal}, restrict
+the coefficient action to $H\in\{0,1\}$ with squared loss.
+Its conditional risk is $\eta+(1-2\eta)H$, where $\eta=\Pr(T=1\mid Y)$.
+Thus the unique optimum up to null sets is $H_B=1[Y>h]$ with
+$h=1/2+\sigma^2\log[(1-p)/p]$. Let $u=h/\sigma$, $v=(1-h)/\sigma$.
+The false-positive and false-negative masses are $(1-p)\Phi(-u)$
+and $p\Phi(-v)$. At the Bayes threshold $(1-p)\varphi(u)=p\varphi(v)$.
+The Gaussian tail ratio $\Phi(-s)/\varphi(s)$ is strictly decreasing,
+since it equals $\int_0^\infty\exp(-s t-t^2/2)\,dt$.
+For $p<1/2$, $u>v$ and hence $\Pr(H_B=1)<p$ for every $\sigma>0$.
+Every hard rule of density exactly $p$ with $H$ conditionally independent
+of $T$ given $Y$ differs from $H_B$ with positive probability, increasing
+risk by $\mathbb E[|1-2\eta|1[H\ne H_B]]>0$.
+This supplies a population example for all three sparse registered
+counts even with a correct dictionary. Amplitude-valued decisions and
+selection among available checkpoints have different action spaces.
 
 One sufficient comparison uses bounds with a direct coefficient meaning.
 On deployment, suppose the choices satisfy $|\rho_{T,d}-p_T|\leq h$,

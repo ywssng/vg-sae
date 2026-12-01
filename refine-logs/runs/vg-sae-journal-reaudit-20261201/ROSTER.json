@@ -1,0 +1,138 @@
+[
+  {
+    "label": "A",
+    "agent_id": "01a231c0-d32c-7342-a3fd-59584528892f",
+    "nickname": "Feynman",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "max",
+    "service_tier_requested_and_resumed": "default",
+    "first_web_actions": {
+      "search": 14,
+      "openPage": 3
+    },
+    "reviews": {
+      "first": {
+        "path": "reviews/A-first.md",
+        "sha256_filed": "faef8b76fb10288a1e6f2192cfca393575531b2a1609865cb62e79cb382787ac",
+        "sha256_archived": "13d82a24bf248ec90aeecde21769c4e48d3f2e6246503570f5e3fc6170aa55f1"
+      },
+      "debate": {
+        "path": "reviews/A-debate.md",
+        "sha256_filed": "a5631a82c8073ffdb445e70adbd2f15c0ab878ab1c94c5da9dbb64a3a44780c6",
+        "sha256_archived": "a5631a82c8073ffdb445e70adbd2f15c0ab878ab1c94c5da9dbb64a3a44780c6"
+      },
+      "verdict": {
+        "path": "reviews/A-verdict.md",
+        "sha256_filed": "b06fee934a394e597df1cdc9e28785756ad36ddea2bcddba537882a3eef499e9",
+        "sha256_archived": "b06fee934a394e597df1cdc9e28785756ad36ddea2bcddba537882a3eef499e9"
+      },
+      "accept": {
+        "path": "reviews/A-accept.md",
+        "sha256_filed": "42738ad043533d974681aa7a6802d62da68de2bb740ee7bfe97d962c8ce4df24",
+        "sha256_archived": "42738ad043533d974681aa7a6802d62da68de2bb740ee7bfe97d962c8ce4df24"
+      }
+    }
+  },
+  {
+    "label": "B",
+    "agent_id": "01a231c0-d3fe-7350-8417-0d3e6e82b7c5",
+    "nickname": "Sagan",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "max",
+    "service_tier_requested_and_resumed": "default",
+    "first_web_actions": {
+      "search": 12,
+      "openPage": 12
+    },
+    "reviews": {
+      "first": {
+        "path": "reviews/B-first.md",
+        "sha256_filed": "50da0289f24db6cb97552a80065719cebaccb433bd0c979cf84fc1185e81a60c",
+        "sha256_archived": "50da0289f24db6cb97552a80065719cebaccb433bd0c979cf84fc1185e81a60c"
+      },
+      "debate": {
+        "path": "reviews/B-debate.md",
+        "sha256_filed": "4530204c417b47a93a6a451258d9cc3cb9f9e1423c647031fdaa32e0addc7fbc",
+        "sha256_archived": "4530204c417b47a93a6a451258d9cc3cb9f9e1423c647031fdaa32e0addc7fbc"
+      },
+      "verdict": {
+        "path": "reviews/B-verdict.md",
+        "sha256_filed": "68607052455df6ff2d7f2be93845d603f24af204718a4103c7c63898ebb7ef07",
+        "sha256_archived": "68607052455df6ff2d7f2be93845d603f24af204718a4103c7c63898ebb7ef07"
+      },
+      "accept": {
+        "path": "reviews/B-accept.md",
+        "sha256_filed": "cb0ef04a7e4e62cf564142746b0be45cbf42f1c621f7b4b8d668029542dfdd53",
+        "sha256_archived": "cb0ef04a7e4e62cf564142746b0be45cbf42f1c621f7b4b8d668029542dfdd53"
+      }
+    }
+  },
+  {
+    "label": "C",
+    "agent_id": "01a231c0-d473-7702-be8e-c8590d3c01a1",
+    "nickname": "Pasteur",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "max",
+    "service_tier_requested_and_resumed": "default",
+    "first_web_actions": {
+      "search": 19,
+      "openPage": 10
+    },
+    "reviews": {
+      "first": {
+        "path": "reviews/C-first.md",
+        "sha256_filed": "c4c1911359e6be32d7c90543168cd4ad9589bb66fb702ad4775d9c3014557011",
+        "sha256_archived": "9a1d52ed81f696f99aeff7133443ef530a742c5ff7188e162d3383407d77b636"
+      },
+      "debate": {
+        "path": "reviews/C-debate.md",
+        "sha256_filed": "ae92e3b2caa9aedc64542b0fa4e79b966eae8ac20c0ad7e8c4ccb527d96125e4",
+        "sha256_archived": "ae92e3b2caa9aedc64542b0fa4e79b966eae8ac20c0ad7e8c4ccb527d96125e4"
+      },
+      "verdict": {
+        "path": "reviews/C-verdict.md",
+        "sha256_filed": "4c6373ac8beb4dc08e15f56693fea6e5c1f392eeccd7af00095cbbeaa67b6e42",
+        "sha256_archived": "4c6373ac8beb4dc08e15f56693fea6e5c1f392eeccd7af00095cbbeaa67b6e42"
+      },
+      "accept": {
+        "path": "reviews/C-accept.md",
+        "sha256_filed": "d0c55d1c0746a2589eae64ca99b297ff3022cf0a44e2ab016a669ee954c12358",
+        "sha256_archived": "d0c55d1c0746a2589eae64ca99b297ff3022cf0a44e2ab016a669ee954c12358"
+      }
+    }
+  },
+  {
+    "label": "D",
+    "agent_id": "01a231c0-d4cc-76b0-b3fb-3454eb0b5503",
+    "nickname": "Gauss",
+    "model": "gpt-6.2-sol",
+    "reasoning_effort": "max",
+    "service_tier_requested_and_resumed": "default",
+    "first_web_actions": {
+      "search": 15,
+      "openPage": 14
+    },
+    "reviews": {
+      "first": {
+        "path": "reviews/D-first.md",
+        "sha256_filed": "5fdd4ef6f45bb7d3c0796700b5b82a7db7f81827e6b35161a675c168fa1e5095",
+        "sha256_archived": "5fdd4ef6f45bb7d3c0796700b5b82a7db7f81827e6b35161a675c168fa1e5095"
+      },
+      "debate": {
+        "path": "reviews/D-debate.md",
+        "sha256_filed": "a1453d28b7631ee85f56c344b06b23c600191d849ad5c6024cdaafae0c6add20",
+        "sha256_archived": "a1453d28b7631ee85f56c344b06b23c600191d849ad5c6024cdaafae0c6add20"
+      },
+      "verdict": {
+        "path": "reviews/D-verdict.md",
+        "sha256_filed": "bbd127df677a3b3d1a1bf4cf9b53afa3ffe7cf0b3f42963ef5ef4d825ee9e855",
+        "sha256_archived": "bbd127df677a3b3d1a1bf4cf9b53afa3ffe7cf0b3f42963ef5ef4d825ee9e855"
+      },
+      "accept": {
+        "path": "reviews/D-accept.md",
+        "sha256_filed": "e45598586910672d948eeef7837c5b92732a1500de388de6a0cdcffe08838855",
+        "sha256_archived": "e45598586910672d948eeef7837c5b92732a1500de388de6a0cdcffe08838855"
+      }
+    }
+  }
+]

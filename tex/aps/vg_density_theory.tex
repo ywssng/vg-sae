@@ -9,14 +9,27 @@ fixed. All population averages below are under this conditional law. A
 replicate is an entire fitted bank, including its matching and checkpoint
 choice for a prescribed target. This distinction matters because many gate
 entries share the same fit.
-The conditional Gibbs identity at fixed input does not supply a global
-training guarantee. With native input-dependent amplitudes and unrestricted
-shared precision, the population training loss can have infimum $-\infty$
-even with positive observation noise (Appendix~\ref{app:vg-th-precision}).
+With native nonnegative amplitudes, a trainable decoder bias and an
+unrestricted learned precision shared across inputs, the population loss
+is unbounded below exactly when the width reaches the covariance rank.
+For full-support inputs of finite second moment in dimension $d$, the
+first such width moves from $d$ to $d+1$ if the decoder bias is fixed.
+The separate threshold for bounded hard coefficients is $2d$.
+Below it every sequence with vanishing hard input error has diverging
+hard-code second moment. For a matched-width teacher with finite
+positive energy its coefficient NMSE therefore diverges. At and above
+$2d$, paired softplus units realize zero hard input error with bounded
+coefficient energy even as the stochastic loss tends to $-\infty$.
+At $K=2d$ with analytic softplus, every bounded-energy sequence with
+vanishing hard input error has mean hard count tending to all $2d$ slots.
+The width threshold persists for thresholded softplus in real arithmetic,
+but the occupancy conclusion can fail there. Appendix~\ref{app:vg-th-precision} gives
+the constructions and the necessity proofs.
 Even with matched fixed precision and a frozen exact teacher Bayes gate,
 a native amplitude perturbation can strictly lower the full objective
 while raising hard-coefficient risk for every positive noise level
-(Appendix~\ref{app:vg-th-reversal}).
+(Appendix~\ref{app:vg-th-reversal}). The reversal also persists if the
+conditional support is inferred exactly after the amplitude change.
 
 For a target, let $H$ be the reported hard bit, after one fixed relabeling
 of that target's reference into teacher coordinates. The reference
@@ -29,7 +42,10 @@ $U=\mathbb E[\pi(1-\pi)]$. Both correspondences permute the complete set
 of slots, so $\mathbb E H^\circ=\rho$. The evaluator-only disagreement
 $\kappa=\Pr(H\ne H^\circ)$ measures how much the chosen correspondence
 changes the bits. No teacher labels enter the selector. Cross-seed discrepancies have been observed in SAEs
-trained on the same data~\cite{vgThPaulo}. A disagreement curve also
+trained on the same data~\cite{vgThPaulo}. Nelson et al.\ show that
+different sparse codes can yield the same reconstruction for a fixed
+normalized dictionary~\cite{vgRaNelson}. Our hard-mask question holds
+the measurement rule fixed while the generating density varies. A disagreement curve also
 appears in StARS, where edge stability under subsampling determines a
 regularization level~\cite{vgThStars}. Here the target is an expected
 generating count in a specified teacher family.
@@ -72,8 +88,10 @@ precludes nontrivial exactly one-sided population selection. Conversely, native
 affine gates can yield the same joint hard-mask law and the same
 nonconstant template at three distinct teacher densities. At seven
 achieved abscissae this proxy passes all four population development
-shape checks (Appendices~\ref{app:vg-th-proxy} and~\ref{app:vg-th-seven}). Both results motivate testing the
-approximate link explicitly.
+shape checks (Appendices~\ref{app:vg-th-proxy} and~\ref{app:vg-th-seven}).
+For that same construction a calibrated soft gate retains information
+about the density that its hard threshold discards. The distinction
+specifies which observation law the impossibility concerns.
 
 \subsection{Precision of the profile conditional on its design}
 \label{sec:vg-th-profile}
@@ -83,9 +101,8 @@ A bank's profile at each target must be defined by its own bank and the
 fixed calibration information before looking at selection inputs. Use any
 prespecified total extension at a failed target, then filter for common
 coverage. Alternatively, define each target population by conditioning a
-single bank on its own coverage on the alignment panel alone. The same
-simultaneous guarantee holds on
-retained targets for these coverage-conditioned populations
+single bank on its own coverage on the alignment panel alone. The same simultaneous
+guarantee holds on retained targets for these coverage-conditioned populations
 (Appendix~\ref{app:vg-th-proofs}). Within-row slots, fields from the same bank and estimates at
 different targets may be dependent. The registered matching tolerance is
 $\delta(t)=\min(.015,\max(.003,.05t))$. All runs and the reference must
@@ -110,6 +127,9 @@ For the coverage-conditioned version the joint guarantee applies to all
 retained targets using their corresponding conditioned quantities.
 The probability is over banks and inputs given the calibration information.
 It does not give conditional coverage among the worlds that report.
+The development sensitivity analysis uses a joint-data reference and
+an optimizer-only member with the same initialization and batch seeds.
+That pairing does not meet the independent-reference assumption.
 
 Coverage has its own dependence on $R$. For a reference-covered
 seven-target subset $J_7$, let $c_{J_7}$ be the chance that one bank
@@ -138,9 +158,10 @@ the separate bound for a justified affine reference.
 On the simultaneous event above, $\Gamma_{q_0}(h)>2D$ implies that every
 least-squares profile minimizer $\widehat q$ satisfies
 $|\widehat q-p|<h+|q_0-p|$. An off-grid teacher or an inadmissible grid
-neighbor incurs the displayed approximation cost. A fixed finite input
-panel instead targets its own realized proportion unless a further
-sampling argument links it to the teacher. Three distinct common points
+neighbor incurs the displayed approximation cost. If both the evaluation rows and their teacher
+labels are fixed, uniform sampling of their row-slot pairs defines a
+finite-panel estimand with its own realized teacher fraction. Linking
+that fraction to $p$ requires a sampling argument. Three distinct common points
 on one branch give an explicit design lower bound for $\Gamma$
 (Appendix~\ref{app:vg-th-proofs}). This result concerns the location of the
 optimum. Reporting also depends on the width, coverage, and sensitivity

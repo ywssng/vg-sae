@@ -1,0 +1,19 @@
+# Reviewer B — frozen verdict
+
+1 December 2026. All five frozen source hashes match the supplied prefixes. **I uphold the sharp \(2d\) theorem.**
+
+Fix finite \(K\), a full-topological-support law with finite second moment, independent affine threshold gates, analytic affine-softplus amplitudes, unit decoder columns and fixed or trainable bias. Bounded code energy bounds the bias. Extract joint subsequences, normalizing nonzero gates and divergent amplitudes with their intercepts included. Zero gates stay off and nonzero constant limits have stable signs. A divergent amplitude positive on an active open ball contradicts the energy bound. Divergent slots therefore vanish off the exceptional planes. Fatou and continuity force the limiting reconstruction to equal the identity throughout each open cell, even for dense atomic laws with mass on the planes. Differentiating that identity, the two generic opposite rays each require \(d\) rank-one terms from disjoint slope signs. Thus \(K\ge2d\). Paired units attain equality at any bias, with finite energy and extras off.
+
+At \(K=d\), vanishing stochastic risk forces bias escape. For \(d<K<2d\), fixed-bias stochastic risk can vanish while hard-code energy necessarily diverges, since \(R_{\rm hard}\le(1+K)R\). Reverse triangle gives divergent aligned NMSE for matched-width teachers of finite positive energy. The noisy zero-atom bound \(qG_\sigma(B)\) follows from the decoder half-space. The decreasing Gaussian tail-to-density ratio gives \(\Pr(H_B=1)<p\) for unit binary decisions at \(p<1/2\) and positive noise.
+
+Puthawala’s Corollary 6 concerns global ReLU injectivity. Shang’s Proposition 2.1 recovers the filter-span projection by paired rectification. A width-\(d\) analytic softplus encoder is already injective, with a coordinatewise nonlinear inverse. The new result concerns bounded-code approximation under moving affine parameters and linear decoding. [Puthawala et al.](https://www.jmlr.org/papers/v23/21-0282.html) · [Shang et al.](https://proceedings.mlr.press/v48/shang16.html)
+
+The always-on \(\mathrm{sp}_{20}\) pair leaves residual \(-\operatorname{sgn}(y)\mathrm{sp}(-|y|)1_{\{|y|>20\}}\). The outlet assessment’s moving **gate** logits remove that tail in the limit, including atoms at \(\pm20\). Threshold planes and normalized deviations from constant \(20\) preserve necessity before rounding. [PyTorch Softplus](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.softplus)
+
+C1 and P1–P4 withstand review at their revised scope. The exact posterior and amortized gate are distinguished, including the matched-precision reversal after exact re-inference for \(\gamma<0\). Conditional and marginal log odds can have opposite signs. The six-cell bound concerns expected hard-mask performance. The \(R=5\) eight-column incidence gives a genuine shape-only false pass, suitable for the appendix. The affine trial correctly requires \(a_0>0,b_0\ge0\), with an extra \(\sqrt m(-b_0)\) if the intercept is clipped. The citation distinguishes v2’s projection from the published pairwise-cosine Fig. 9. [v2](https://arxiv.org/html/2508.16560v2#S4) · [ICML](https://proceedings.mlr.press/v306/chanin26a.html) · [camera-ready text](https://arxiv.org/html/2508.16560v4#S4)
+
+The \(10^{-9}\) solver target, \(<10^{-6}\) reporting cutoff, hard TopK MSE, paired-seed reference and singleton-only extra flat flag agree with the records. All-world gain is reconstruction minus density NMSE, zero on common fallback.
+
+**Venue verdicts unchanged.** Hold Nature and Science on breadth, Nature Communications and Science Advances on specialist significance beyond this architecture, and Nature Physics, PRX and PRL on consequences for physical inference. The theorem stands analytically. Native SGD and confirmation remain empirical questions.
+
+— Reviewer B
