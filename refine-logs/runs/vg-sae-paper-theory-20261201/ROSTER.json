@@ -1,0 +1,18 @@
+{
+  "A": {
+    "id": "01a23175-32d1-77d1-92e4-21f718b39b67",
+    "nickname": "Archimedes"
+  },
+  "B": {
+    "id": "01a23175-322b-7d93-996e-0bb17dc2d15f",
+    "nickname": "Dirac"
+  },
+  "C": {
+    "id": "01a23175-339b-75c0-a532-8e765a046f4a",
+    "nickname": "Confucius"
+  },
+  "D": {
+    "id": "01a23175-3386-7573-9756-64dba1dc4c3c",
+    "nickname": "Einstein"
+  }
+}

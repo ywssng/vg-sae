@@ -1,0 +1,473 @@
+\section{Proofs for the density and recovery results}
+\label{app:vg-th-proofs}
+\subsection{An escape direction for the learned-precision loss}
+\label{app:vg-th-precision}
+Take $d=K$, $D=I_d$, $b=-t\mathbf1$, constant $m_t=(1+e^{-t})^{-1}$
+and componentwise $a_t(x)=\log(1+e^{x+t})$. These functions are in the
+native sigmoid and softplus architecture with a centered encoder input.
+For a bounded teacher signal with independent Gaussian noise, the population
+mean squared reconstruction risk averaged over the product gates equals
+\begin{align}
+ R_t={}&(1-m_t)\mathbb E\|X+t\mathbf1\|^2\nonumber\\
+       &+m_t\mathbb E\|\log(1+e^{-X-t\mathbf1})\|^2 .
+\end{align}
+The first term is $O((1+t^2)e^{-t})$. The second is $O(e^{-2t})$ by
+$\log(1+u)\leq u$ and the finite Gaussian exponential moments.
+At each finite $t$, take the single common precision $\beta_t=d/R_t$.
+The expected Gaussian negative log-likelihood term becomes
+$d[1+\log(2\pi R_t/d)]/2$. The product-gate KL to the fixed finite-field
+prior stays bounded, so the total tends to $-\infty$. This is an
+infimum over finite parameter vectors. A given optimizer may follow a
+different trajectory. A risk floor in the minibatch-profiled implementation or an
+externally fixed precision changes this argument. The escape also
+extends to $K>d$ unit-norm decoder columns. Keep the first $d$ columns
+and add $K-d$ arbitrary unit directions with amplitude one and firing
+probability $(1+e^t)^{-1}$. For their random sum $V_t$, Cauchy--Schwarz
+gives $\mathbb E\|V_t\|^2\leq(K-d)^2/(1+e^t)$. The total squared risk
+is at most $2R_t+2\mathbb E\|V_t\|^2\to0$ and the gate KL remains bounded.
+
+\paragraph{A conditional optimality certificate.}
+For the product free energy at a fixed input and parameters, let
+$J_{ij}=\beta a_i a_j d_i^\top d_j$ for $i\ne j$, and $J_{jj}=0$.
+Its Hessian is $J+\mathrm{diag}(1/[m_j(1-m_j)])$ in the open unit cube.
+If $c_*=4+\lambda_{\min}(J)>0$, it is uniformly bounded below by $c_*I$.
+The finite fields and entropy give an interior minimum. The strong convexity
+inequality, minimized over the quadratic lower model at any interior $m$,
+gives $F(m)-\min F\leq\|\nabla F(m)\|_2^2/(2c_*)$. This bound uses the
+free-energy gradient. A residual in gate probability coordinates requires
+its own conversion. No global conclusion follows from this certificate
+when its curvature condition fails.
+
+\subsection{A strict objective--recovery reversal at matched precision}
+\label{app:vg-th-reversal}
+For one direction of a unit-amplitude orthogonal teacher, let
+$Y=T+\sigma Z$ with $Z\sim{\cal N}(0,1)$ independent of
+$T\sim{\rm Bernoulli}(p)$, $0<p<1$, $\sigma>0$. Supply the true
+dictionary, origin, $\beta=\sigma^{-2}$ and
+$\gamma=\log[(1-p)/p]$. Freeze the exact affine-logit gate
+$m(Y)=\mathbb E[T\mid Y]$ and hence $H=1[Y>h]$ for
+$h=1/2+\gamma/\beta$. Let $c=\log(e-1)$, $\xi=(1+e^{-c})^{-1}$, and
+vary only the amplitude $a_t(Y)=\log[1+\exp(c+t(Y-h))]$. At $t=0$
+the amplitude is one. The objective derivative at zero, including the
+amplitude-dependent variance term, is
+\begin{align}
+ \beta\xi\,\mathbb E[m(Y)(1-Y)(Y-h)]
+ &=\beta\xi\,\mathbb E[T(1-Y)(Y-h)]\nonumber\\
+ &=-\beta\xi p\sigma^2<0 .
+\end{align}
+The unnormalized hard-coefficient risk derivative is instead
+\[
+ 2\xi\,\mathbb E[H(1-T)(Y-h)]
+ =2\xi(1-p)\mathbb E[(\sigma Z-h)_+]>0.
+\]
+Both follow by differentiating the respective squared errors. The Gaussian
+second moment dominates the derivatives near zero because softplus has
+bounded first derivative. The Gaussian tail is positive for every finite
+$h$. Thus some finite $t>0$ strictly reverses the rankings for any
+fixed $p,\sigma$ in this class. The masks and dictionary coincide in the
+two candidates. The result makes no uniform effect-size or global-optimum
+claim.
+
+\subsection{Teacher alignment and approximate one-sided selection}
+For the lower branch, the two conditional means of $\pi^\circ$ given
+$T=1,0$ are $(r-e)/s$ and $e/(1-s)$. Thus
+$U^\circ=r-(r-e)^2/s-e^2/(1-s)-V$. For the upper branch complement both
+bits. Their means and their variances obey the same equations and
+$f(1-\rho;1-p)=f(\rho;p)$. Subtracting $r-r^2/s$ proves
+Eq.~\eqref{eq:vg-th-id}. Here $0\leq e\leq\min(r,1-s)$ and $r\leq s$.
+Consequently $2re/s\leq2e$ and $e^2/[s(1-s)]\leq 2e$, since
+$e\leq\min(s,1-s)$ and $\max(s,1-s)\geq1/2$. The absolute difference of
+these two nonnegative terms is at most $2e$. The function $u(1-u)$ is
+1-Lipschitz on $[0,1]$, and
+$\mathbb E|\pi-\pi^\circ|\leq\Pr(H\ne H^\circ)$ by coupling the same
+run and input. This gives Eq.~\eqref{eq:vg-th-bias}.
+
+\subsection{Nonidentification by the joint mask law}
+\label{app:vg-th-proxy}
+Take $K=d=16$, $D=D_*=I$, unit amplitudes, zero bias, iid Bernoulli
+supports of density $p$ and independent nondegenerate isotropic Gaussian
+noise. Let $F_j=1[X_{2j-1}>X_{2j}]$ for $1\leq j\leq8$ and zero
+otherwise. These eight bits are independent and fair for every $p$.
+The proxy density is $r=1/4$. Comparisons and constant on/off bits are
+native hard affine gates, constant unit amplitudes are representable by
+softplus, and all runs share the identity decoder.
+
+Below $r$ enable comparisons on a uniform $\ell$ of the eight proxy
+slots, with $\ell=1,5,7$. The propensities are $(\ell/8)F$ and each
+fit has density $\ell/32$. Above $r$ turn on $n_v$ randomly chosen
+proxy slots and $n_0$ randomly chosen other slots permanently, using
+$F$ elsewhere. For $w=3,8,14,19$, fix $n_v+2n_0=w$, mixing integer
+choices of $n_v$ in $\{1\},\{2,4\},\{4,6\},\{5,7\}$, respectively,
+so that $\mathbb E n_v=w/3=\mathbb E n_0$. Thus every slot is forced
+on with probability $c=w/24$. The propensities are $F+c(1-F)$ and every
+fit has density $(8+w)/32$. Draw the subsets once per fit, independently
+of the observed inputs. These constructions give $U=f(\rho;r)$ exactly
+at all seven population operating points by conditioning on $F$.
+
+The seven densities are within the registered native tolerances for
+$.030$, $.150$, $.225$, $.3375$, $.50625$, $.675$ and $.850$, with three below and four
+above the proxy $r$. The population profile has its unique optimum at
+$r$ by Eq.~\eqref{eq:vg-th-contrast}. In finite even alignment and
+selection panels there is positive probability that every proxy column
+is balanced in both panels, so every selected fit can cover the same
+seven targets without drift. The full hard-mask arrays built from these
+bits and random subsets have the same joint law for $p=1/16,1/8,1/4$.
+For any mask-only rule, the probabilities of reporting within 20\% of
+the truth in these three worlds therefore sum to at most the common
+reporting probability, since the three success intervals are disjoint.
+This concerns representable banks and the indicated observations.
+Whether a finite-repeat width gate reports or a specified training
+algorithm produces such weights is a separate question.
+
+A complementary limitation follows from independent additive Gaussian
+observation noise with positive-definite covariance. Assume each teacher
+slot has activation probability strictly between zero and one, as in
+the primary homogeneous teacher. Condition on the slot index.
+Conditional on a teacher bit being zero or one, the input has a density
+strictly positive everywhere. A truth-blind bit with nonnegative
+selection kernel whose false-positive probability vanishes must therefore
+also have zero power. Complementing the readout gives the dual statement.
+The approximate error in Proposition 1 remains meaningful at positive
+noise. For any fixed reference hard decision $h_0(X,J)$, the
+half-disagreement identity and the triangle inequality give
+$U\leq\Pr(H\ne h_0)$. As fits converge to the same decision, the hard
+signal vanishes even if the shared decision is accurate. A soft within-fit
+variance can remain positive.
+
+In fact noise can force positive within-class heterogeneity in a
+discriminating truth-blind gate. Let $\eta=\Pr(T=1\mid X,J)$,
+$b_N=\mathbb E[\eta(1-\eta)]$, $w=p(1-p)$, and
+$\Delta=\mathbb E[\pi^\circ\mid T=1]-\mathbb E[\pi^\circ\mid T=0]$.
+Fresh truth-blind evaluation makes $\pi^\circ$ a function of $X,J$.
+Hence $\operatorname{Cov}(\pi^\circ,\eta)=w\Delta$,
+$\operatorname{Var}(\eta)=w-b_N$ and
+$\operatorname{Var}(\pi^\circ)=V+w\Delta^2$. Cauchy--Schwarz gives
+$V\geq w\Delta^2 b_N/(w-b_N)$ when $w>b_N$. If $w=b_N$ the covariance
+vanishes and $\Delta=0$. With overlapping class laws $b_N>0$.
+The lower bound is therefore positive whenever the class means differ.
+
+\subsection{Independent banks and inputs}
+On a single row-slot with $k$ active repeats, the corrected uncertainty
+is $k(R-k)/[R(R-1)]$. Equivalently it equals one half of the mean
+disagreement over distinct unordered pairs of fits. Conditional on the
+row-slot, the repeats are iid, so the expectation is $\pi(1-\pi)$.
+Averaging proves unbiasedness for $U$. The ordinary density average is
+unbiased for $\rho$. Replacing one entire fit changes density by at most
+$1/R$. It changes the uncertainty by at most $1/R$, since
+$|(k+1)(R-k-1)-k(R-k)|\leq R-1$ for $0\leq k<R$.
+Replacing one whole row changes density by at most $1/N$ and uncertainty
+by at most $u_R/N$. Apply the two-sided bounded-differences
+inequality~\cite{vgThMcDiarmid} to these $R+N$ independent inputs and
+take a union bound over two statistics and $M$ targets. This yields the
+radii in Eq.~\eqref{eq:vg-th-radii} on the full list. Filtering afterwards
+restricts an already simultaneous event. Recomputing the reference or
+choosing joint-bank controls using these same random fits requires its
+own dependence argument.
+
+For the alternative estimand, fix a target whose reference covers it and
+condition on every bank meeting its own alignment coverage test at that
+target. The conditioning event factors over independent banks, leaving
+iid draws from the single-bank coverage-conditioned law and independent
+selection inputs. The tail bound for a violation at this target intersected
+with coverage is no larger than its conditional bound, since coverage has
+probability at most one. Targets of zero coverage probability never enter.
+Summing those joint bounds over the full list proves the same simultaneous
+statement for target-specific conditional populations before drift,
+deduplication or shape selection. No step conditions on final reporting.
+
+For the teacher fraction itself on $N$ independent rows, each row
+contributes its fraction of active features in $[0,1]$. Hoeffding's
+inequality gives $\Pr(|p_N-p|>t)\leq2e^{-2Nt^2}$
+\cite{vgThHoeffding}. With independent teacher bits in all $NK$ slots,
+the exponent improves to $-2NKt^2$ for this teacher fraction only.
+Neither bound requires teacher labels in the selection procedure.
+
+\paragraph{An information-matched diagnostic.}
+In a locked evaluation panel, independently permute input rows within
+each fit, using one permutation for all its slots and fields. This
+preserves every fit's density, slot firing frequencies, distribution of
+per-row counts, and decoder geometry. With a bar denoting a row average,
+the expected change in corrected hard uncertainty is exactly
+\begin{equation}
+ \frac{1}{K\binom R2}\sum_{r<s}\sum_j
+   [\overline{H_{rj}H_{sj}}-\overline H_{rj}\,\overline H_{sj}] .
+\end{equation}
+The expected scrambled product of two fitted columns is the product of
+their means. Substitution in the half-disagreement formula proves the
+identity. The diagnostic measures shared-input agreement beyond marginal
+firing rates and cannot supply a teacher label.
+
+\subsection{Location of a profiled minimum}
+At fixed $q$, the derivative of $f$ with respect to $x$ on either branch
+has magnitude at most one. At fixed $x$, the one-sided derivatives in $q$
+have magnitudes $x^2/q^2$ and $(1-x)^2/(1-q)^2$ on their respective
+branches. They too are bounded by one, and the branches join continuously.
+Proposition 1 and both Lipschitz bounds therefore give
+$\|y-g_{q_0}\|_m\leq D$. Scale one and baseline zero are feasible, so the
+best residual norm is at most $D$. At a candidate with
+$|z-q_0|\geq h$ the residual norm is at least
+$\Gamma_{q_0}(h)-D$. Strict separation proves Proposition 2 by the triangle
+inequality.
+
+A computable lower bound clarifies when shape information identifies the
+profile parameter. Take three distinct observed points $x_i<\min(q_0,z)$.
+Both grid candidates are admissible, so such a triple exists. On them the
+residual for any $a,b$ is the quadratic
+\[
+ P(x)=(1-a)x+(a/z-1/q_0)x^2-b .
+\]
+Let $w_i=(z-x_j-x_k)/[(x_i-x_j)(x_i-x_k)]$, where $j,k$ are the other
+two indices. Lagrange interpolation of the linear coefficient plus $z$
+times the quadratic coefficient gives $\sum_i w_i P(x_i)=1-z/q_0$.
+Cauchy--Schwarz yields
+\begin{equation}
+ \min_{a,b\geq0}\|g_{q_0}-a g_z-b\mathbf1\|_m
+ \geq |z-q_0|/(q_0\sqrt m\,\|w\|_2).
+ \label{eq:vg-th-contrast}
+\end{equation}
+The proof works for unrestricted $a,b$ as well. In particular two different
+admissible candidates cannot fit the same exact positive-scale template
+perfectly. Closely spaced points can make the lower bound weak.
+
+There is also a symmetric contrast for a template with a separately
+justified nonzero amplitude $a_0$ and intercept $b_0$. Suppose both the
+teacher parameter $p$ and the admissible candidates lie strictly between
+the third-smallest and third-largest observed abscissae. Let $D_L$ and
+$D_R$ be the second divided differences on the lowest and highest
+triples, respectively, extended by zero to the other coordinates. For
+$g=a g_z+b\mathbf1$, $D_L g=-a/z$, $D_R g=-a/(1-z)$.
+Hence $[(1-z)D_R-zD_L]g=0$. Applied instead to
+$g_*=a_0 g_p+b_0\mathbf1$, the absolute value is
+$a_0|z-p|/[p(1-p)]$. Let $\|y-g_*\|_2\leq e_0$, and choose an admissible
+$q_0$ near $p$. For any minimizing $z$, the residual triangle inequality
+therefore gives
+\begin{align}
+ |z-p|\leq{}&\frac{p(1-p)}{a_0}
+      \max(\|D_L\|_2,\|D_R\|_2)\nonumber\\
+ &\times[2e_0+a_0\sqrt m\,|q_0-p|] .
+\end{align}
+Allowing the profile to fit arbitrary scale and intercept does not supply
+the required error budget $e_0$ for a particular teacher.
+
+\subsection{Width of the exact-template profile}
+We give a certificate using only the rational design constants in
+Eq.~\eqref{eq:vg-th-knots}. Let $v_t=f(x_t;p)$,
+$S_0=\sum_t(v_t-\bar v)^2$, and $D_z=\sum_t[v_t-f(x_t;z)]^2$.
+For the original observations $\mathrm{SST}=a_0^2 S_0$.
+The permissible trial $(a,b)=(a_0,b_0)$ gives $S(z)\leq a_0^2 D_z$.
+Hence $D_z<.05S_0$ suffices for $z\in\mathcal B$, irrespective of the
+fitted nuisance parameters. For disjoint groups of $n_l,n_h$ entries
+with means $v_l,v_h$, one has
+$S_0\geq n_l n_h(v_h-v_l)^2/(n_l+n_h)$ by minimizing their total error
+over a common center.
+
+At $p=1/16$ the first four entries of $v$ are below $.016$, and the mean
+on $\{.225,.3375,.50625,.675\}$ is above $.19$. Thus
+$.05S_0>.1(.19-.016)^2>.003$. The two admissible candidates
+$.046$ and $.093$ have $D_z<.003$.
+For the first, Lipschitz continuity gives
+$D_{.046}\leq 11(.0165)^2<.003$. For the other candidate, and for the
+bounds below, the absolute difference on a common lower branch is
+$|z-p|x^2/(pz)$, and on a common upper branch is
+$|z-p|(1-x)^2/[(1-p)(1-z)]$. A crossed abscissa is evaluated using its
+two different branches. These substitutions give the following rational
+upper bounds. $L$ and $H$ bound the sums of squared multipliers of $|z-p|$
+on the common lower and upper branches. The entry $C$ bounds the single crossed
+absolute difference.
+\begin{center}
+\begin{tabular}{ccccc}
+$p$ & $z$ & $L$ & $H$ & $C$\\ \hline
+$1/16$ & $.093$ & $.16$ & $2.53$ & $.015$\\
+$1/8$  & $.093$ & $.20$ & $1.86$ & $.014$\\
+$1/8$  & $.158$ & $.33$ & $1.21$ & $.018$
+\end{tabular}
+\end{center}
+For example, in the first row the crossed abscissa is $.0675$ and
+$\sum_{x\leq.045} x^4<.0000051$ and
+$\sum_{x\geq.10}(1-x)^4<1.82$ on the specified list. Multiplying
+$(L+H)$ by $(z-p)^2$ and adding $C^2$ gives $D_{.093}<.003$ at $1/16$.
+The two near-optimal candidates are separated by $.047>.04$. If
+$\widehat q\leq .093$, this exceeds $\widehat q/2$. Otherwise the
+diameter is at least $\widehat q-.046>\widehat q/2$ as the minimizer
+also belongs to $\mathcal B$. This proof includes possible ties and the
+off-grid truth $.0625$.
+
+At $p=1/8$ the first six entries of $v$ are below $.032$, and the mean on
+$\{.3375,.50625,.675,.85\}$ is above $.175$. This gives
+$.05S_0>.12(.175-.032)^2>.00245$. In rows two and three of the table
+the crossed abscissae are $.10$ and $.15$, respectively. The displayed
+bounds give $D_{.093},D_{.158}<.00245$. Here $p=.125$ is admissible and
+fits perfectly. Three common lower-branch points force equality of all
+quadratic coefficients for any other perfect fit, hence $a=a_0$, $b=b_0$
+and $z=p$. The diameter is at least $.158-.093=.065>.0625=
+\max(.04,.5\widehat q)$, proving Proposition 3.
+
+All inequalities used to include the two candidates in $\mathcal B$ have
+strict margins and use a fixed feasible scale and offset. The candidate
+eligibility counts also persist locally, since none of the displayed
+candidate values equals a nominal abscissa. Thus the two inclusions hold
+throughout an open neighborhood in $(x,y)$. For $p=1/16$ the diameter
+argument covers any optimum. For $p=1/8$ consider all grid values
+$z\geq.045$. At the nominal design the distinct first three abscissae
+are on the common lower branches, including equality at $z=.045$.
+They give full column rank for $[g_z,\mathbf1]$ and a strictly positive
+distance from $y$ to its linear span for every $z\ne p$, by the same
+quadratic argument. These distances vary continuously nearby, and the
+candidate list is finite. All $z<.045$ remain inadmissible for sufficiently
+small perturbations on the fixed $.001$ grid. The trial residual at
+$z=p$ tends to zero and $p$ stays admissible. Thus $p$ remains the unique
+optimizer in a sufficiently small neighborhood. The size of this neighborhood relative to errors encountered in training
+is an empirical question.
+
+\subsection{Passage of the third nominal density}
+\label{app:vg-th-quarter}
+Take $p=1/4$, $v=g_p$ on all eleven points, $c=b_0/a_0$ and
+$r=\sqrt{S_0/20}$. After dividing by $a_0$, near-optimality means that
+$v+c\mathbf1$ is within Euclidean distance $r$ of a feasible affine
+fit at $z$, since $z=p$ fits with zero residual. The first three
+abscissae again force $p$ to be the unique minimizer. In increasing
+abscissa order the entries of $v$ are
+\begin{gather*}
+ \bigl(.0184,.0264,.0369,.049275,.06,.06,\\
+ \qquad .0225,371/4800,3239/19200,221/1200,3/25\bigr).
+\end{gather*}
+Their sum is $.82363125$. Subtracting
+$11(\bar v-.075)^2$ from $\sum_i(v_i-.075)^2$ gives
+$.0332<S_0<.035$, so $.040<r<.042$.
+
+\paragraph{Width.}
+Use the zero-sum contrasts
+\begin{align*}
+ l&=(-6,-4,-1,4,11,25,-15,-33,-1,12,8),\\
+ h&=(0,0,0,0,0,0,-3,2,2,-1,0).
+\end{align*}
+They have squared norms 2338 and 18. Direct substitution gives
+$l^\top v>2.21>r\|l\|_2$ and $h^\top v=.2403125>r\|h\|_2$.
+If either contrast has a nonpositive inner product with $g_z$, no
+nonnegative scale and intercept at $z$ can achieve residual $r$:
+the contrast eliminates the intercept and Cauchy--Schwarz bounds its
+value on the residual.
+
+For $.045\leq z\leq.10$, the positive terms in $l^\top g_z$ sum to
+at most $.252+.99+2.35+2.64+1.02=7.252$ using $f(x;z)\leq x(1-x)$
+and $f(.15;.045)<.094$. Just the negative terms at
+$.225,.3375,.50625$ exceed $7.569$ in absolute sum, using the lower
+bounds $.107,.174,.222$ at $z=.10$. On each subsequent interval with
+unchanged branches, the derivative of $l^\top g_z$ equals
+$A/z^2-B/(1-z)^2$ with
+$A=\sum_{x_i\leq z} l_i x_i^2$ and
+$B=\sum_{x_i>z} l_i(1-x_i)^2$. On $(.10,.15)$ and $(.15,.19)$
+the pairs $(A,B)$ are $(.1202,-4.2270703125)$ and
+$(.6827,-22.2895703125)$, so the contrast increases. Its value at
+$.19$ is $-24.04625-.6827/.19+22.2895703125/.81<0$.
+On the other side $h^\top g_{.315}<2(.022)+2(.139)-3(.064)-.170<0$.
+For $h$, the derivative pairs on $(.315,.3375)$ and
+$(.3375,.50625)$ are $(-.151875,1.259765625)$ and
+$(.0759375,.381953125)$. The derivative is negative on both:
+on the second interval $B>4A$ and $z>1/3$. All near-optimal grid values
+therefore belong to $.191,\ldots,.314$, of diameter $.123<.125$.
+
+\paragraph{Connectedness.}
+Put $w(z)=z(1-z)g_z$. Feasibility at residual $r$ is equivalent to
+$w(z)$ belonging to the convex cone
+\[
+ \{s(v+c\mathbf1)-t\mathbf1+u:
+       s,t\geq0,\ \|u\|_2\leq sr\}.
+\]
+Indeed a constant cannot fit within $r$ and $w(z)$ has at least one
+strictly positive component, so the relevant $a,s$ are strictly positive. Rescaling a
+feasible fit gives $s=z(1-z)/a$, $t=sb$, and conversely. A trial at
+$z_0$ with fit scale $a>0$ and residual $\varepsilon<r$ places a ball
+of radius $m_0=z_0(1-z_0)(r-\varepsilon)/a$ around $w(z_0)$ inside
+that cone. Within a fixed branch partition $w$ is quadratic with vector
+quadratic coefficient $w_2$ (entries $-x_i$ below and $-(1-x_i)$
+above). Between $z_0$ and any feasible $z_1$ its deviation from the
+chord at fraction $\theta$ has norm
+$\theta(1-\theta)(z_1-z_0)^2\|w_2\|_2$. Convexity supplies a ball of
+radius $(1-\theta)m_0$ around the chord. Thus every intermediate
+point is feasible if $(z_1-z_0)^2\|w_2\|_2<m_0$.
+
+On $[.225,.315]$ use $z_0=.25$, $a=1$, $b=c$, $\varepsilon=0$.
+Here $\|w_2\|_2^2=.9018265625<1$ and
+$(.065)^2<.1875(.040)<m_0$. On $[.190,.225]$ use $z_0=.225$,
+$a=.94$, $b=c+.004$. Absolute trial residuals in thousandths are
+bounded by $(3,3,1,1,4,9,19,18,4,3,3)$, of squared sum $836$.
+Thus $\varepsilon<.030$. Here $\|w_2\|_2<5/4$, and
+$(.035)^2(5/4)<.225(.775)(.040-.030)<m_0$. The two connected feasible
+pieces meet at $.225$, and all near-optimal grid points are in their
+union. The grid set is connected because each of its points is joined
+to the common interior by a full real interval.
+
+Finally $\max v-\min v=4973/30000$. The range gate is met precisely
+when $a_0\geq 300/4973$. At that scale the fitted amplitude exceeds
+$10^{-6}$ and $a_0^2S_0>10^{-10}$. The unique interior solution has
+zero relative residual, so all four development shape gates pass.
+This exact-arithmetic claim concerns nominal ordinates. For example,
+with $K=16$, $N=4096$ and $R=3$ or 5 the finite hard-density grid has
+step $1/(RNK)$ and does not contain $.020$ exactly.
+
+\subsection{A wrong proxy that passes the shape checks}
+\label{app:vg-th-seven}
+For the proxy in Appendix~\ref{app:vg-th-proxy}, the seven achieved
+densities are $(1,5,7,11,16,22,27)/32$. At proxy density $1/4$ the
+ordinates $v$ are $.02734375$, $.05859375$, $.02734375$, $.08203125$,
+$1/6$, $35/192$, $95/768$. For $S_0=\sum(v_i-\bar v)^2$,
+$S_0<.025$ follows by bounding the absolute deviations from $.095$
+by $.068,.037,.068,.013,.072,.088,.029$ respectively. The pair
+at $.03125$ and $.6875$ gives $S_0>.15^2/2$. In particular
+$r=\sqrt{S_0/20}>.015$ and $r^2<.00125$.
+
+Write $g_z(x)=f(x;z)$ at each observed abscissa. The admissible grid
+is $.219,\ldots,.499$. If $z\geq.300$ on that grid,
+$g_z(.21875)>g_z(.34375)$. This inequality holds at $.300$ and the
+difference increases until $.34375$. Beyond that point it is
+$.125(.5625/z-1)>0$. The observed pair has the opposite ordering by
+$.0546875$. Every nonnegative affine fit therefore has squared
+residual at least $.0546875^2/2>.00125$. All near-optimal candidates
+belong to $.219,\ldots,.299$. On this single branch partition use
+the cone argument of Appendix~\ref{app:vg-th-quarter} with
+$z_0=.25$, $a=1$, $b=0$, zero trial residual and
+$\|w_2\|^2=.8759765625<1$. Because
+$.05^2<.1875(.015)<.1875r$, every feasible point is connected to
+$.25$ and the grid width is at most $.080<.125$. The unique interior
+optimum has zero error, scale one and adequate signal range. Thus these
+population observations pass all four development shape checks even in
+the two worlds whose teacher density differs from $1/4$. Finite-repeat
+confirmation and deployment remain separate requirements.
+
+\subsection{Deployed risk and the teacher amplitude}
+At unit teacher amplitude the squared error $(aH-T)^2$ equals $1$ on
+misses, $a^2$ on spurious activations, $(a-1)^2$ on joint activations,
+and zero otherwise. Dividing by $p_T$ gives the registered ratio of
+total squared error to total teacher squared coefficient. Since
+$\rho_T-p_T=F_+-F_-$, the sum $F_++F_-$ equals
+$|\rho_T-p_T|+2\min(F_+,F_-)$. Substitution proves
+Eq.~\eqref{eq:vg-th-risk}. Both choices use the same world, held-out
+inputs and within-world repeat weights. Subtract the two risks and invoke
+the common fallback to obtain Eq.~\eqref{eq:vg-th-policy}.
+Eq.~\eqref{eq:vg-th-deploy} is the triangle inequality with the matching
+tolerance. If a teacher instead has variable active amplitude $c$,
+the exact numerator is
+$\langle T(1-H)c^2+(1-T)Ha^2+TH(a-c)^2\rangle$ and the denominator is
+$\langle Tc^2\rangle$. The unit-teacher comparison must then be rederived
+with its appropriate weights.
+
+One sufficient comparison uses bounds with a direct coefficient meaning.
+On deployment, suppose the choices satisfy $|\rho_{T,d}-p_T|\leq h$,
+$\min(F_{+,d},F_{-,d})\leq\zeta$, $|a_d|\leq A_{\max}$ on spurious
+activations, and $\langle TH_d(a_d-1)^2\rangle\leq\xi_d$. Then
+$p_T L_d\leq\max(1,A_{\max}^2)(h+2\zeta)+\xi_d$ per repeat. The
+reconstruction choice satisfies $p_T L_c\geq(p_T-\rho_{T,c})_+$ because
+every miss costs one. Denote the reconstruction lower numerator by
+$\ell_c=(p_T-\rho_{T,c})_+$ and the deployment upper numerator by
+$u_d=\max(1,A_{\max}^2)(h+2\zeta)+\xi_d$. In world $w$, first take
+the repeat mean of $\ell_c-u_d$ and divide by that world's positive
+test-panel teacher fraction $p_{T,w}$. A sufficient condition for a
+positive all-world improvement is
+\[
+  \mathbb E_w\!\left[I_w\,\frac{\overline{\ell_c-u_d}}{p_{T,w}}\right]>0 ,
+\]
+where the contribution on fallback is zero and $\mathbb E_w$ may be
+the empirical mean for a fixed set of worlds. Bounds on the selected
+candidates must apply after selection or simultaneously across eligible
+candidates.

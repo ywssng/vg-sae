@@ -1,0 +1,202 @@
+--- a/tex/aps/apssamp.tex
++++ b/tex/aps/apssamp.tex
+@@ -1,7 +1,7 @@
+ % Draft manuscript for the VG-SAE project.
+ % Compile from this directory with: latexmk -pdf apssamp.tex
+ % Compatibility for bundled REVTeX 4.2c with the current LaTeX kernel.
+-\RequirePackage{revtex42c-compat}
++\ifdefined\AddToHook\RequirePackage{revtex42c-compat}\fi
+ \documentclass[aps,pre,reprint,floatfix,superscriptaddress,amsmath,amssymb,nofootinbib]{revtex4-2}
+ 
+ \usepackage{bm}
+@@ -29,19 +29,21 @@
+ \affiliation{Center for Theoretical Physics and Artificial Intelligence Institute, Seoul National University, Seoul 08826, Korea}
+ \affiliation{School of Computational Sciences, Korea Institute for Advanced Study, Seoul 02455, Korea}
+ 
+-\date{September 30, 2026}
++\date{December 1, 2026}
+ 
+ \begin{abstract}
+ Sparse reconstruction alone does not determine which latent features an
+ autoencoder recovers. We formulate a Variational Garrote sparse autoencoder
+ with input-dependent Bernoulli supports and deterministic amplitudes, and
+ separate conditional posterior uncertainty, approximation error, and
+-variability across training runs. The conditional free energy contains an
+-exact Bernoulli variance correction to mean-code reconstruction.
++variability across training runs. The conditional free energy contains an exact Bernoulli variance term.
++At matched precision a native amplitude perturbation can lower this full
++objective while raising hard-coefficient risk at every positive noise level
++in the orthogonal unit-amplitude teacher.
+ In 135 small exact-enumeration conditions, orthogonal dictionaries yield
+-factorized posteriors, whereas overlapping atoms produce support competition
+-and a mean-field gap. Nine frozen-target encoder fits separate that gap from
+-the additional trained-encoder gap. In 54 joint-training fits, removing the variance
++factorized posteriors, whereas the tested overlapping atoms produce support competition
++and positive best-found mean-field gaps. Nine frozen-target encoder fits
++quantify the extra gap relative to the lowest free energy found. In 54 joint-training fits, removing the variance
+ term at a prespecified sparsity field reduces mean-code mean squared error
+ from 0.0181 to 0.000179 while increasing full stochastic risk from 0.0322 to
+ 4.005. This change includes the response of profiled precision.
+@@ -52,8 +54,13 @@
+ trained fits. Every tested ensemble, readout, horizon, bank, and reference
+ configuration retains at most three common native-density points, below
+ the seven required for fitting. The bridge identifies a coverage limitation
+-of the current measurement recipe. Generating-density accuracy and
+-recovery-based selection utility remain untested in independent confirmation.
++of the current measurement recipe. Even an exact population template at
++all eleven nominal densities must be rejected by the registered width gate
++at expected counts one and two of sixteen. At count four the exact unit-scale
++curve passes all development shape gates. We derive a sufficient condition
++for density localization and an exact decomposition of the recovery advantage.
++Generating-count accuracy and deployed recovery advantage await independent
++confirmation.
+ \end{abstract}
+ 
+ \maketitle
+@@ -139,10 +146,22 @@
+ bound, and uncertainty template are inherited ingredients here. The SAE
+ extension changes a global regression selector into an input-dependent
+ selector of a learned vector atom. This changes both the conditional
+-inference problem and the meaning of an ensemble of fitted selectors.
++inference problem and the meaning of an ensemble of fitted selectors. Soh's
++soft probabilities are averaged over data realizations. Our primary
++statistic uses hard decisions over optimizer repeats given one training
++set. StARS uses graph-edge disagreement under subsampling to choose a
++regularization level~\cite{vgThStars}. Cross-seed SAE feature matching
++also precedes this work~\cite{vgThPaulo}. The present question is
++whether hard decisions after feature matching can measure the teacher's
++expected activity and select a better model on the same bank.
+ 
+ \paragraph{Probabilistic sparse representations.}
+-Variational sparse coding already supplies alternatives to deterministic
++A normalized binary sparse coder can learn a dictionary and its activity
++prior from the observations~\cite{vgThHenniges}. Binary codes have also
++been studied for interpretability~\cite{vgThQuirke}. Lee, Soh and Jo
++apply VG to a supplied forward operator in noisy inverse problems,
++including amplitude and precision updates~\cite{vgThLee}.
++Variational sparse coding supplies further alternatives to deterministic
+ sparsity penalties. Learned thresholding constructs sparse distributions by
+ thresholding samples~\cite{fallah2022thresholding}. Entropy-based evidence
+ lower bounds offer another formulation for learning sparse
+@@ -150,9 +169,8 @@
+ autoencoder ideas, with structured-data recovery results under its model
+ assumptions~\cite{lu2025sparse}. VG-SAE uses a Bernoulli support with an
+ input-dependent point amplitude. Its finite support space permits exact
+-conditional inference at small width. A prior and inference model for the
+-amplitudes would be needed to turn the present surrogate into a complete
+-generative likelihood. Consequently, the relevant comparison is between
++conditional inference at small width. A generative likelihood must specify amplitudes before observing the
++input, either as fixed values or through a normalized latent-variable model. Consequently, the relevant comparison is between
+ specified latent models and inference approximations, rather than between
+ variational and nonvariational labels alone.
+ 
+@@ -249,8 +267,8 @@
+ \end{align}
+ The implemented $g_\phi$ and $r_\phi$ are affine maps followed by the
+ sigmoid and softplus nonlinearities shown above.
+-In particular, $m_{\mu j}a_{\mu j}$ is the posterior mean of $z_{\mu j}$,
+-not the binary-gated random code itself.  The expected per-sample
++In particular, $m_{\mu j}a_{\mu j}$ is the mean of $z_{\mu j}$ under the
++encoder distribution $Q_\phi$.  The expected per-sample
+ reconstruction energy is
+ \begin{align}
+  E_\mu
+@@ -358,8 +376,9 @@
+ \end{equation}
+ Normalizing over $\bm s$ does not normalize a density over $\bm h$ when
+ $\bm a=\bm a_\phi(\bm h)$. The implemented objective is a conditional support
+-variational surrogate. A complete generative model requires a specified
+-amplitude prior and appropriate amplitude inference.
++variational surrogate. A normalized generative model must specify how amplitudes arise before
++observing the input, for example as fixed values or as latent variables
++with a specified prior that are marginalized in the likelihood.
+ 
+ For a fitted model, the soft occupation observables are
+ \begin{align}
+@@ -383,7 +402,7 @@
+  \label{eq:hard-code}
+ \end{align}
+ The notation $L_0^\star$ is reserved for generative activity, whereas
+-$\widehat L_0^{\mathrm{soft}}$ is a VG posterior expectation and
++$\widehat L_0^{\mathrm{soft}}$ is an expectation under $Q_\phi$ and
+ $\widehat L_0^{\mathrm{hard}}$ is the measured SAE firing count.  The hard-mask count is recorded separately from an effective
+ nonzero-code count, which can differ under finite-precision amplitude
+ underflow or an evaluation threshold. The
+@@ -526,8 +545,9 @@
+ and tie rules are fixed in the protocol before confirmation.
+ Mixture weights are not interpreted as posterior probabilities or intervals.
+ 
+-Estimation and deployment are distinct outputs. A valid estimate can lack a
+-native checkpoint within tolerance in every run.
++Estimation and deployment are distinct outputs. Deployment requires an
++in-tolerance native checkpoint in every repeat. One missing repeat makes
++the world unavailable for deployment, even after a valid estimate.
+ The all-world policy falls back to selection-split hard-MSE minimization
+ after abstention or missing deployment coverage. Evaluation reports density
+ error, reporting rate, deployment availability, fallback fraction, and
+@@ -550,6 +570,8 @@
+ and basic versus extended banks are reported below. The completed bridge
+ tests applicability of this measurement protocol; the independent
+ confirmation endpoints remain unexecuted.
++
++\input{vg_density_theory}
+ 
+ \section{Experiments}
+ \label{sec:experiments}
+@@ -899,18 +921,21 @@
+ 
+ \section{Conclusion}
+ VG-SAE provides a conditional selection free energy whose variance term
+-connects mean-code reconstruction to sampled-code risk.
+-Exact and frozen controls distinguish posterior dependence, factorization
+-error, and the additional trained-encoder gap.
++connects mean-code reconstruction to sampled-code risk. Even with the
++teacher Bayes gate fixed, decreasing this objective can worsen recovery.
++Exact and frozen controls measure posterior dependence and compare the
++trained encoder with the best-found factorized solution.
+ Joint training shows that removing variance can improve mean reconstruction
+ while worsening stochastic and hard readouts.
+ Historical response checks connect the conditional model to its physical
+ observables, while constructed masks expose the additional assumptions
+ required for density inference. The completed trained-ensemble bridge shows that the current recipe does
+-not provide enough common native-density points to fit that curve. Density
+-inference therefore remains a separate empirical target whose measurement
+-protocol must first become applicable; the conditional free-energy results
+-do not substitute for independent density accuracy or recovery utility.
++not provide enough common native-density points to fit that curve.
++Even perfect coverage at the eleven nominal targets leaves a second
++obstacle. The registered width rule rejects exact curves at two planned
++counts. The third passes all four development shape gates at unit scale. Density accuracy requires assumptions on support leakage,
++correspondence and profile geometry. A recovery gain further requires
++an advantage in held-out coefficient risk across deployable worlds.
+ 
+ \appendix
+ \section{Reproducibility}
+@@ -948,7 +973,8 @@
+ A target is removed if any participating model's alignment-to-selection
+ density drift exceeds $2\delta(t)$. Points separated by less than $10^{-4}$
+ are merged by retaining the smaller target. Ties in checkpoint distance
+-favor lower achieved density, then the control and run order.
++are resolved within each run by lower achieved density, then by the
++lexicographic order of the control identifier as a string.
+ 
+ The development shape checks require at least seven distinct points and
+ three on each side of a candidate $q$. They reject a signal range below
+@@ -970,7 +996,7 @@
+ not applied to the present $R=3$ development checks.
+ 
+ The bridge tests horizon stability on the basic bank. A change of shape-valid
+-status between 4000 and 8000 updates, or a density shift greater than
++status between 4000 and 8000 updates, or a density shift of at least
+ $\max(0.02,0.25\widehat q_{4000})$ when both fits are valid, leaves the
+ 4000-update recipe unresolved. Success only after adaptive coverage does
+ not establish the basic-bank gate. Any changed primary ensemble, horizon,
+@@ -1041,5 +1067,7 @@
+ Averaging nonlinear input-specific templates first generally differs from
+ fitting a template to pooled means.
+ 
+-\bibliography{apssamp}
++\input{vg_density_proofs}
++
++\bibliography{apssamp,vg_theory_refs}
+ \end{document}

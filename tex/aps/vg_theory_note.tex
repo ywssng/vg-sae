@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\title{What can optimizer-repeat uncertainty identify in a\\
+Variational Garrote sparse autoencoder?}
+\author{VG-SAE project \quad Theory manuscript}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The mean number of active generating features is a candidate operating point
+for sparse autoencoders. We derive conditions under which a curve of hard-gate
+disagreement across independent fitted models localizes that number. The
+error separates into leakage across teacher support, within-group heterogeneity,
+correspondence, finite sampling and profile geometry. Even exact population
+ordinates at all eleven prescribed density targets force the registered
+width rule to abstain at expected counts one and two of sixteen. At four,
+the unit-scale exact curve passes all development shape gates. Paired
+coefficient risk additionally depends on exchanged features and their
+amplitudes. These results specify distinct hypotheses for measuring density
+and for using it to choose a model.
+\end{abstract}
+
+\section{From conditional VG inference to a measurement across fits}
+A reconstruction objective offers limited guidance about the correct
+operating density. Chanin and Garriga-Alonso~\cite{chanin2026sparse}
+give controlled examples in which an incorrect activity budget favors
+mixed features. For input-dependent gates, our question is whether
+retraining the model supplies the missing measurement.
+The original \href{https://doi.org/10.1007/s10994-013-5427-7}{Variational
+Garrote of Kappen and G\'omez} uses binary selectors in regression.
+Soh et al.~\cite{soh2025variational} fit a selection-uncertainty curve
+across data realizations. Here one hard slot belongs to one input and
+one feature, while a single optimizer repeat supplies an entire array
+of such slots. Ordinary stability selection~\cite{vgThStability} has
+a different sampling scheme and target. Binary sparse coding already
+learns basis functions and sparseness by generative likelihood
+\cite{vgThHenniges}, and VG has been applied to noisy inverse problems
+with a supplied forward operator~\cite{vgThLee}.
+
+At a fixed input $x$, freeze the dictionary $D$, bias $b$, input-dependent
+amplitudes $a$, and precision $\beta>0$. For a binary vector $s$ write
+$E_\gamma(s)=\beta\|x-b-D(s\odot a)\|^2/2+\gamma\sum_j s_j$,
+$Z_x=\sum_s e^{-E_\gamma(s)}$, and $P_x(s)=e^{-E_\gamma(s)}/Z_x$.
+For any distribution $Q$ on supports,
+\[
+ \mathbb E_Q E_\gamma-H(Q)+\log Z_x
+     =D_{\rm KL}(Q\Vert P_x).
+\]
+Differentiating this finite sum gives
+$-\partial_\gamma\mathbb E_{P_x}\sum_j s_j
+=\operatorname{Var}_{P_x}(\sum_j s_j)$, an exponential-family
+identity~\cite{vgThWJ}. Orthogonal decoder columns remove all pair
+interactions. Under a product $Q$ with means $m_j$, the expected squared
+residual equals the mean-code residual squared plus
+$\sum_j a_j^2\|d_j\|^2m_j(1-m_j)$.
+On an interior mean-field stationary branch with positive-definite Hessian
+$\mathcal H$, differentiating stationarity gives the local susceptibility
+$\mathbf1^\top\mathcal H^{-1}\mathbf1$. Retraining the encoder and
+precision at each field changes the function being differentiated.
+Normalizing a support law at each input also leaves open the choice of a
+normalized generative amplitude and input law. Neither operation identifies
+the optimizer ensemble with thermal samples. A finite-system response
+alone establishes no thermodynamic transition.
+
+\input{vg_density_theory}
+
+\section{What the independent confirmation would test}
+The primary procedure uses hard masks from an optimizer ensemble on
+shared training data. For each of two teacher families (orthogonal and
+random overcomplete), the planned expected counts are one, two and four
+at matched width sixteen, with six independent worlds per cell. The four
+input splits contain 8192 training, 2048 alignment, 4096 selection and
+8192 test rows. The earlier two-teacher development bridge
+retained at most three common densities, below the seven required for a
+fit. The design obstruction in Proposition 3 is a separate mathematical
+result and uses no new fits or masks.
+
+A broad density-accuracy claim requires the prespecified reporting
+and accuracy endpoints. These require at least 80\% reports overall, median relative
+error at most 20\% among reports, at least 70\% both reported and within
+20\% over all worlds, and at least four reports among six in every cell.
+For recovery, the all-world mean improvement over reconstruction must be
+at least .02 NMSE, the paired 95\% interval for density minus reconstruction
+must have a negative upper endpoint, and the upper endpoint of worsening
+relative to the decoder-only rule must be at most .02. Nonzero observation noise, unstable
+correspondence and a coarse native bank each give a concrete way either
+claim could fail. In a future protocol version, a prespecified absolute
+residual tolerance $\varepsilon$ would give the set
+$\{z:\min_{a,b\geq0}\|y-a g_z-b\mathbf1\|_m\leq\varepsilon\}$.
+If Proposition 2's $D\leq\varepsilon$ and $\Gamma_{q_0}(h)>2\varepsilon$,
+this set contains $q_0$ and is confined to $|z-q_0|<h$. Its interval
+hull therefore has width less than $2h$ on that event, giving an explicit
+sufficient reporting margin for a future width rule.
+A usable tolerance would require an independent bound on the
+teacher-to-mask discrepancy as well as sampling error. This conditional
+design statement changes neither the registered endpoints nor the status
+of the untouched confirmation worlds.
+
+\appendix
+\input{vg_density_proofs}
+\bibliographystyle{plain}
+\bibliography{apssamp,vg_theory_refs}
+\end{document}

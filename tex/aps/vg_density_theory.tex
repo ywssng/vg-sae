@@ -1,0 +1,252 @@
+\section{When repeat uncertainty can measure generating density}
+\label{sec:vg-th-main}
+Consider a matched-width teacher with $K$ labeled features. Draw a new input
+$X$ with its teacher support, and an independent uniform feature index $J$.
+Let $T$ indicate that feature $J$ is active and $p=\Pr(T=1)\in(0,1)$.
+The expected generating count is $Kp$. Keep the teacher, shared training
+data (for the optimizer ensemble), matching panel, and independent reference
+fixed. All population averages below are under this conditional law. A
+replicate is an entire fitted bank, including its matching and checkpoint
+choice for a prescribed target. This distinction matters because many gate
+entries share the same fit.
+The conditional Gibbs identity at fixed input does not supply a global
+training guarantee. With native input-dependent amplitudes and unrestricted
+shared precision, the population training loss can have infimum $-\infty$
+even with positive observation noise (Appendix~\ref{app:vg-th-precision}).
+Even with matched fixed precision and a frozen exact teacher Bayes gate,
+a native amplitude perturbation can strictly lower the full objective
+while raising hard-coefficient risk for every positive noise level
+(Appendix~\ref{app:vg-th-reversal}).
+
+For a target, let $H$ be the reported hard bit, after one fixed relabeling
+of that target's reference into teacher coordinates. The reference
+checkpoint and its permutation may vary across targets. Let $H^\circ$ be the bit from
+the same fit under its evaluator-only correspondence to the teacher.
+This correspondence uses the dictionaries and is fixed before observing
+any new evaluation row or its teacher support. Write $\rho=\mathbb E H$, $\pi=\Pr(H=1\mid X,J,T)$,
+$\pi^\circ=\Pr(H^\circ=1\mid X,J,T)$, and
+$U=\mathbb E[\pi(1-\pi)]$. Both correspondences permute the complete set
+of slots, so $\mathbb E H^\circ=\rho$. The evaluator-only disagreement
+$\kappa=\Pr(H\ne H^\circ)$ measures how much the chosen correspondence
+changes the bits. No teacher labels enter the selector. Cross-seed discrepancies have been observed in SAEs
+trained on the same data~\cite{vgThPaulo}. A disagreement curve also
+appears in StARS, where edge stability under subsampling determines a
+regularization level~\cite{vgThStars}. Here the target is an expected
+generating count in a specified teacher family.
+
+\subsection{A sufficient link to the teacher}
+\label{sec:vg-th-link}
+The reference curve of Soh et al.~\cite{soh2025variational} is
+\begin{equation}
+ f(x;q)=
+ \begin{cases}
+ x-x^2/q,&x\leq q,\\
+ (1-x)-(1-x)^2/(1-q),&x>q .
+ \end{cases}
+ \label{eq:vg-th-f}
+\end{equation}
+It describes one-sided homogeneous selection on the two sides of $q$.
+The following statement quantifies departures from that mechanism.
+Define $V=p\,\operatorname{Var}(\pi^\circ\mid T=1)
+ +(1-p)\operatorname{Var}(\pi^\circ\mid T=0)$.
+For $\rho\leq p$ set $(r,s)=(\rho,p)$ and
+$e=\Pr(T=0,H^\circ=1)$. For $\rho>p$ set
+$(r,s)=(1-\rho,1-p)$ and $e=\Pr(T=1,H^\circ=0)$.
+
+\noindent\textbf{Proposition 1 (teacher support and repeat uncertainty).}
+For $U^\circ=\mathbb E[\pi^\circ(1-\pi^\circ)]$,
+\begin{align}
+ U^\circ-f(\rho;p)&=2re/s-e^2/[s(1-s)]-V, \label{eq:vg-th-id}\\
+ |U-f(\rho;p)|&\leq 2e+V+\kappa. \label{eq:vg-th-bias}
+\end{align}
+These quantities depend on the target and ensemble. The identity permits
+cancellation between errors and heterogeneity. Consequently a close curve
+fit alone cannot certify correspondence, one-sided errors, or recovery.
+For example, a mask that is identical across fits has $U=0$ for every
+teacher compatible with that measurement. Evaluating $e,V,\kappa$ after
+locking the selector offers a direct test of the proposed mechanism.
+Suppose both bit states are possible at each slot and the additive
+Gaussian noise is independent with positive-definite covariance. Then
+both conditional input laws have positive density everywhere, which
+precludes nontrivial exactly one-sided population selection. Conversely, native
+affine gates can yield the same joint hard-mask law and the same
+nonconstant template at three distinct teacher densities. At seven
+achieved abscissae this proxy passes all four population development
+shape checks (Appendices~\ref{app:vg-th-proxy} and~\ref{app:vg-th-seven}). Both results motivate testing the
+approximate link explicitly.
+
+\subsection{Precision of the profile conditional on its design}
+\label{sec:vg-th-profile}
+For $M$ potential targets take $R\geq2$ independent identically distributed
+whole banks and $N$ independent selection inputs, independent of those banks.
+A bank's profile at each target must be defined by its own bank and the
+fixed calibration information before looking at selection inputs. Use any
+prespecified total extension at a failed target, then filter for common
+coverage. Alternatively, define each target population by conditioning a
+single bank on its own coverage on the alignment panel alone. The same
+simultaneous guarantee holds on
+retained targets for these coverage-conditioned populations
+(Appendix~\ref{app:vg-th-proofs}). Within-row slots, fields from the same bank and estimates at
+different targets may be dependent. The registered matching tolerance is
+$\delta(t)=\min(.015,\max(.003,.05t))$. All runs and the reference must
+have a native checkpoint within tolerance on the alignment panel, with
+selection-to-alignment drift at most $2\delta(t)$ for each chosen fit.
+Let $\bar H_{ij,t}=R^{-1}\sum_r H_{rij,t}$ for row $i$ and slot $j$, and
+let $\langle\cdot\rangle_{ij}$ average over all $NK$ row-slots. Then
+\begin{align}
+ x_t&=\langle\bar H_{ij,t}\rangle_{ij},\nonumber\\
+ y_t&=\frac R{R-1}\langle\bar H_{ij,t}(1-\bar H_{ij,t})\rangle_{ij}.
+\end{align}
+For confidence level $1-\alpha$, define $u_R=\lfloor R^2/4\rfloor/[R(R-1)]$ and
+\begin{align}
+ d_x&=\sqrt{\tfrac12(R^{-1}+N^{-1})\log(4M/\alpha)},\\
+ d_y&=\sqrt{\tfrac12(R^{-1}+u_R^2/N)\log(4M/\alpha)} .
+ \label{eq:vg-th-radii}
+\end{align}
+For the total extension, simultaneously at all targets,
+$|x_t-\rho_t|\leq d_x$ and
+$|y_t-U_t|\leq d_y$ with probability at least $1-\alpha$.
+For the coverage-conditioned version the joint guarantee applies to all
+retained targets using their corresponding conditioned quantities.
+The probability is over banks and inputs given the calibration information.
+It does not give conditional coverage among the worlds that report.
+
+Coverage has its own dependence on $R$. For a reference-covered
+seven-target subset $J_7$, let $c_{J_7}$ be the chance that one bank
+covers every member on the alignment panel. Under the same conditional
+independence, the probability of seven common targets is at most
+$\sum_{J_7}c_{J_7}^R$, summed over such subsets. Every common seven-set
+requires all $R$ banks to cover it. Subsequent filtering can only remove
+sets. If every $c_{J_7}<1$ for a fixed bank law, increasing $R$ without
+changing the bank eventually drives this probability to zero.
+
+
+For the $m$ retained points write $\|v\|_m^2=m^{-1}\sum_{t}v_t^2$ and
+$g_z=(f(x_t;z))_t$. Let $\mathcal Q$ be the admissible grid at these
+abscissae. For $q_0\in\mathcal Q$ and $h>0$ define
+\begin{align}
+ \Gamma_{q_0}(h)={}&\min_{\substack{z\in\mathcal Q\\|z-q_0|\geq h}}
+       \ \min_{a,b\geq0}\|g_{q_0}-a g_z-b\mathbf 1\|_m, \\
+ D={}&\|(2e_t+V_t+\kappa_t)_t\|_m+d_x+d_y+|q_0-p| .
+ \label{eq:vg-th-design}
+\end{align}
+An empty outer minimum is $+\infty$. This definition of $D$ uses the
+unit-scale, zero-offset teacher link in Proposition 1. The appendix gives
+the separate bound for a justified affine reference.
+
+\noindent\textbf{Proposition 2 (profile localization).}
+On the simultaneous event above, $\Gamma_{q_0}(h)>2D$ implies that every
+least-squares profile minimizer $\widehat q$ satisfies
+$|\widehat q-p|<h+|q_0-p|$. An off-grid teacher or an inadmissible grid
+neighbor incurs the displayed approximation cost. A fixed finite input
+panel instead targets its own realized proportion unless a further
+sampling argument links it to the teacher. Three distinct common points
+on one branch give an explicit design lower bound for $\Gamma$
+(Appendix~\ref{app:vg-th-proofs}). This result concerns the location of the
+optimum. Reporting also depends on the width, coverage, and sensitivity
+gates.
+
+For any nonempty set of competing grid points, the constant fit
+$a=0$, $b=1/8$ gives $\Gamma_{q_0}(h)\leq 1/8$ because
+$0\leq f\leq 1/4$. Both radii in Eq.~\eqref{eq:vg-th-radii} are at
+least $\sqrt{\log(4M/\alpha)/(2R)}$. Thus $\Gamma_{q_0}(h)>2D$
+requires $R>512\log(4M/\alpha)$. These distribution-free radii cannot
+certify nontrivial localization at either registered repeat count,
+$R=3$ or $5$. This is a limitation of the certificate.
+
+\subsection{A reporting obstruction in the registered design}
+\label{sec:vg-th-obstruction}
+Consider the registered rule in exact arithmetic at the eleven nominal abscissae
+\begin{gather}
+ (.020,.030,.045,.0675,.100,.150,.225,\nonumber\\
+ \hspace{12mm}.3375,.50625,.675,.850).
+ \label{eq:vg-th-knots}
+\end{gather}
+Profile the unweighted sum of squared errors $S(z)$ over $a,b\geq0$ on
+the grid $.020,.021,\ldots,.800$, retaining candidates with at least
+three strictly lower and three strictly higher abscissae. Define
+$\mathcal B=\{z:S(z)\leq\min S+.05\,\mathrm{SST}\}$, where
+$\mathrm{SST}$ is the centered total sum of squares of the ordinates.
+The registered rule rejects a diameter exceeding
+$\max(.04,.5\widehat q)$.
+
+\noindent\textbf{Proposition 3 (nominal reporting decisions).}
+At the eleven abscissae in Eq.~\eqref{eq:vg-th-knots}, take
+$y_t=a_0 f(x_t;p)+b_0$ with $a_0>0$, $b_0\geq0$. For each of
+$p=1/16$ and $p=1/8$, every minimizing choice yields a near-optimal
+set wider than the registered limit. At $p=1/8$ the minimizer is
+unique and equals the truth. The width gate still rejects it.
+For either teacher, the rejection persists in an open neighborhood of the
+stated abscissae and ordinates at every fixed $a_0>0$ and $b_0\geq0$. At $p=1/4$
+the unique minimizer is $.250$. For every such scale and offset the
+near-optimal set is connected and has width at most $.123$, below the
+$.125$ limit. All four development shape gates pass exactly when
+$a_0\geq300/4973$, including the natural unit scale
+(Appendix~\ref{app:vg-th-quarter}).
+
+The natural hard-mask template has $a_0=1,b_0=0$. The affine statement
+also describes other inputs to the shape rule. The three teacher densities
+represent expected counts one, two and four in the six-cell, $K=16$
+confirmation design. The claim holds even with exact
+ordinates and complete coverage at the nominal targets. Native checkpoints
+supply achieved densities and a possibly smaller set of abscissae. Their
+actual reporting rate is an empirical quantity. A change to the tolerance,
+criterion, or grid would define a new measurement protocol.
+
+\subsection{What a density estimate can buy in recovery}
+\label{sec:vg-th-risk}
+Under the primary unit-amplitude teacher, fix a world, a repeat and the
+same evaluation panel for two competing checkpoints. After the registered
+signed-cosine assignment and unit-norm folding, write $H$ for a hard gate
+and $a$ for its folded amplitude. Let angle brackets denote the average
+over all evaluation rows and slots. Set $p_T=\langle T\rangle>0$,
+$\rho_T=\langle H\rangle$, $F_+=\langle(1-T)H\rangle$,
+$F_-=\langle T(1-H)\rangle$, and
+\begin{align}
+ B={}&2\min(F_+,F_-)+\langle (1-T)H(a^2-1)\rangle\nonumber\\
+ &+\langle TH(a-1)^2\rangle . \nonumber
+\end{align}
+
+\noindent\textbf{Proposition 4 (paired deployment identity).}
+For the registered hard-coefficient NMSE, exactly
+\begin{equation}
+ p_T\,\mathrm{NMSE}=|\rho_T-p_T|+B .
+ \label{eq:vg-th-risk}
+\end{equation}
+Let $d$ and $c$ be the density and reconstruction choices and let $I$ be
+one precisely when the world reports a density and all repeats have a
+deployable checkpoint. Write $\overline{\cdot}$ for the within-world mean
+over repeats. The improvement of the density policy over the reconstruction
+policy in that world equals
+\begin{equation}
+ \frac{I}{p_T}\left\{\overline{|\rho_{T,c}-p_T|-|\rho_{T,d}-p_T|}
+                      +\overline{B_c-B_d}\right\}.
+ \label{eq:vg-th-policy}
+\end{equation}
+On fallback the right-hand side is defined as zero, since both policies
+choose the same reconstruction checkpoints.
+On deployment, a sufficient condition for a positive improvement is that
+the reduction in density discrepancy exceeds $\overline{B_d-B_c}$.
+The amplitude correction in $B$ can have either sign. Equal firing
+counts can hide exchanged features, even at exact density and unit
+amplitudes. Finite complete banks and positive teacher energy are required for the
+comparison. A failed evaluation is recorded separately from a scientific
+abstention. The decoder-only comparison has its own paired endpoint.
+For a finite bank with oracle risk $L_*$ averaged over the per-repeat
+recovery minima, any positive improvement is at most $I(L_c-L_*)$,
+where $L_c,L_d$ are the repeat-averaged reconstruction and deployment
+risks, respectively, on deployment. This follows from $L_d\geq L_*$. Averaging the bound over all worlds gives a
+necessary margin for the registered superiority endpoint.
+
+The selection rule matches achieved alignment density to $\widehat q$.
+For an available deployment with tolerance $\delta(\widehat q)$,
+\begin{align}
+ |\rho_{T,d}-p_T|\leq{}&
+ |\rho_{T,d}-\rho_{{\rm align},d}|+\delta(\widehat q)\nonumber\\
+ &+|\widehat q-p|+|p-p_T| .
+ \label{eq:vg-th-deploy}
+\end{align}
+The alignment-to-test shift, exchanged support and amplitudes are therefore
+concrete falsifiers of a recovery advantage even in a world that reports an
+accurate density. All teacher-dependent terms in these results are used by
+the evaluator only.
